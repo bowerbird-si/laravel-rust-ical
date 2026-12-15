@@ -12,13 +12,13 @@ Install `laravel-rust-ical`, generate your first RFC 5545 `.ics` calendar, and r
 Add the adapter crate to your Laravel for Rust application:
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-ical laravel-rust-ical
+cargo add laravel-rust-ical@0.1
 ```
 
 If you only need `.ics` generation in a CLI, background worker, or non-Laravel service, depend on the framework-free core crate instead:
 
 ```shellscript
-cargo add --git https://github.com/bowerbird-si/laravel-rust-ical laravel-rust-ical-core
+cargo add laravel-rust-ical-core@0.1
 ```
 
 ## Minimal example
