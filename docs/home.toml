@@ -1,0 +1,98 @@
+tagline = "Rust port of eluceo/ical: fluent RFC 5545 iCalendar generation for Laravel for Rust."
+lead = "Builds RFC 5545 calendars, events, IANA timezone transitions, alarms, attendees, and attachments with 75-octet UTF-8 line folding, plus Laravel for Rust HTTP response and mail attachment helpers. Verified against 109 PHP 8.5 fixtures."
+install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-ical laravel-rust-ical"
+
+[[feature]]
+title = "Complete eluceo/ical domain model"
+text = "Models calendars, single-day, multi-day, and timed events, locations, geographic coordinates, organizers, attendees, categories, statuses, attachments, alarms, and recurrence rules."
+
+[[feature]]
+title = "Bundled IANA VTIMEZONE transitions"
+text = "Generates STANDARD and DAYLIGHT sub-components over any date range from the bundled IANA timezone database, including half-hour and negative UTC offsets."
+
+[[feature]]
+title = "Strict RFC 5545 formatting"
+text = "Folds every content line at 75 physical octets on UTF-8 character boundaries with CRLF endings, escapes text fields, and quotes special parameter values."
+
+[[feature]]
+title = "Laravel HTTP responses"
+text = "CalendarResponse implements IntoResponse for inline feeds and attachment downloads with validated ASCII and RFC 5987 UTF-8 filenames."
+
+[[feature]]
+title = "Laravel mail attachments"
+text = "Attach rendered calendars to laravel::mail::Message with text/calendar MIME types and optional iTIP scheduling methods such as REQUEST or CANCEL."
+
+[[feature]]
+title = "Framework-free core crate"
+text = "Depend on laravel-rust-ical-core directly in CLIs, workers, or standalone services without pulling in Laravel for Rust."
+
+[[example]]
+title = "Serve an .ics download from a route"
+text = "Build an event and return a validated text/calendar download response directly from a Laravel handler."
+lang = "rust"
+code = """
+use laravel::http::Response;
+use laravel_rust_ical::{
+    AdapterError, Calendar, CalendarLaravelExt, DateTime, Event, Location, TimeSpan,
+};
+
+pub fn download_event() -> Result<Response, AdapterError> {
+    let event = Event::new()?
+        .with_summary("Architecture review")
+        .with_location(Location::new("Conference Room 3B"))
+        .with_occurrence(TimeSpan::new(
+            DateTime::utc(2027, 4, 10, 14, 0, 0)?,
+            DateTime::utc(2027, 4, 10, 15, 0, 0)?,
+        ));
+    Calendar::with_events([event]).to_download_response("architecture-review.ics")
+}
+"""
+
+[[example]]
+title = "Attach a calendar invite to email"
+text = "Add a calendar invite with METHOD:REQUEST and a matching text/calendar; method=REQUEST attachment."
+lang = "rust"
+code = """
+use laravel::mail::Message;
+use laravel_rust_ical::presentation::{Property, Value};
+use laravel_rust_ical::{
+    AdapterError, Calendar, CalendarLaravelExt, Date, Event, IcalMethod, SingleDay,
+};
+
+pub fn invite_message() -> Result<Message, AdapterError> {
+    let event = Event::new()?
+        .with_summary("Launch readiness")
+        .with_occurrence(SingleDay::new(Date::new(2027, 5, 20)?));
+    let calendar = Calendar::with_events([event])
+        .add_custom_property(Property::new("METHOD", Value::Text("REQUEST".into()), Vec::new())?);
+    let attachment = calendar.to_mail_attachment_with_method("invite.ics", IcalMethod::Request)?;
+
+    Ok(Message::new()
+        .subject("Launch readiness invite")
+        .attach(attachment))
+}
+"""
+
+[[example]]
+title = "Generate a timezone-aware feed with core"
+text = "Use laravel-rust-ical-core without Laravel to render a calendar with Europe/Berlin VTIMEZONE transitions."
+lang = "rust"
+code = """
+use laravel_rust_ical_core::{
+    Calendar, DateTime, Event, IcalError, TimeSpan, TimeZone, Timestamp,
+};
+
+pub fn render_berlin_feed() -> Result<String, IcalError> {
+    let begin = Timestamp::from_local_in_timezone(2027, 1, 1, 0, 0, 0, "Europe/Berlin")?;
+    let end = Timestamp::from_local_in_timezone(2028, 1, 1, 0, 0, 0, "Europe/Berlin")?;
+    let berlin = TimeZone::from_iana("Europe/Berlin", begin, end)?;
+    let event = Event::new()?
+        .with_summary("Berlin planning")
+        .with_occurrence(TimeSpan::new(
+            DateTime::in_timezone(2027, 6, 15, 10, 0, 0, "Europe/Berlin")?,
+            DateTime::in_timezone(2027, 6, 15, 11, 0, 0, "Europe/Berlin")?,
+        ));
+
+    Calendar::with_events([event]).add_time_zone(berlin).render()
+}
+"""
