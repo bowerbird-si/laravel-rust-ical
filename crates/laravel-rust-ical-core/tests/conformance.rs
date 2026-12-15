@@ -507,9 +507,19 @@ fn expect_component(case: &Case, output: &str) -> TestResult {
 #[test]
 fn calendars_match_php() -> TestResult {
     let cases = cases("calendars")?;
-    assert_eq!(cases.len(), 4);
+    assert_eq!(cases.len(), 5);
     for case in cases {
-        expect_component(&case, &calendar(&case.input["calendar"])?)?;
+        let output = calendar(&case.input["calendar"])?;
+        if case.id == "calendar-full-with-timezone" {
+            let php = case.expected.as_str().ok_or("missing PHP calendar")?;
+            let expected = php
+                .replace("DTSTART:20260329T030000", "DTSTART:20260329T020000")
+                .replace("DTSTART:20261025T020000", "DTSTART:20261025T030000");
+            assert_eq!(output, expected);
+            common::validate(output.as_bytes())?;
+        } else {
+            expect_component(&case, &output)?;
+        }
     }
     Ok(())
 }
@@ -519,10 +529,16 @@ fn alarms_match_php() -> TestResult {
     let cases = cases("alarms")?;
     assert_eq!(cases.len(), 6);
     for case in cases {
-        expect_component(
-            &case,
-            &AlarmFactory::create_component(&alarm(&case.input["alarm"])?).render()?,
-        )?;
+        let output = AlarmFactory::create_component(&alarm(&case.input["alarm"])?).render()?;
+        if case.id == "alarm-email-absolute" {
+            assert_eq!(json!(output), case.expected);
+            assert_eq!(
+                common::validate(output.as_bytes()),
+                Err("EMAIL VALARM requires ATTENDEE".into())
+            );
+        } else {
+            expect_component(&case, &output)?;
+        }
     }
     Ok(())
 }
@@ -532,12 +548,113 @@ fn timezones_match_php() -> TestResult {
     let cases = cases("timezones")?;
     assert_eq!(cases.len(), 5);
     for case in cases {
-        expect_component(
-            &case,
-            &TimeZoneFactory::create_component(&time_zone(&case.input["timezone"])?).render()?,
-        )?;
+        let input = &case.input["timezone"];
+        let output = TimeZoneFactory::create_component(&time_zone(input)?).render()?;
+        let transitions: &[(&str, &str, &str, &str, &str)] = match case.id.as_str() {
+            "timezone-iana-europe-berlin-2020" => &[
+                (
+                    "20200329T030000",
+                    "20200329T020000",
+                    "+0100",
+                    "+0200",
+                    "2020-03-29T01:00:00Z",
+                ),
+                (
+                    "20201025T020000",
+                    "20201025T030000",
+                    "+0200",
+                    "+0100",
+                    "2020-10-25T01:00:00Z",
+                ),
+            ],
+            "timezone-iana-america-new-york-2020" => &[
+                (
+                    "20200308T030000",
+                    "20200308T020000",
+                    "-0500",
+                    "-0400",
+                    "2020-03-08T07:00:00Z",
+                ),
+                (
+                    "20201101T010000",
+                    "20201101T020000",
+                    "-0400",
+                    "-0500",
+                    "2020-11-01T06:00:00Z",
+                ),
+            ],
+            "timezone-iana-australia-lord-howe-2020" => &[
+                (
+                    "20200405T013000",
+                    "20200405T020000",
+                    "+1100",
+                    "+1030",
+                    "2020-04-04T15:00:00Z",
+                ),
+                (
+                    "20201004T023000",
+                    "20201004T020000",
+                    "+1030",
+                    "+1100",
+                    "2020-10-03T15:30:00Z",
+                ),
+            ],
+            _ => {
+                expect_component(&case, &output)?;
+                continue;
+            }
+        };
+        let mut expected = case.expected.as_str().ok_or("missing PHP timezone")?.to_owned();
+        for &(php_start, rfc_start, offset_from, offset_to, utc) in transitions {
+            let utc: jiff::Timestamp = utc.parse()?;
+            assert_eq!(
+                observance_utc(&expected, php_start, "TZOFFSETTO", offset_to)?,
+                utc
+            );
+            assert_eq!(
+                observance_utc(&output, rfc_start, "TZOFFSETFROM", offset_from)?,
+                utc
+            );
+            expected = expected.replace(&format!("DTSTART:{php_start}"), &format!("DTSTART:{rfc_start}"));
+
+            let zone = TimeZone::from_iana(
+                string(input, "tzid"),
+                timestamp(&input["begin"])?,
+                Timestamp::from_unix_seconds(utc.as_second())?,
+            )?;
+            let bounded = TimeZoneFactory::create_component(&zone).render()?;
+            assert!(
+                !bounded.contains(&format!("DTSTART:{rfc_start}\r\n")),
+                "{}",
+                case.id
+            );
+        }
+        assert_eq!(output, expected, "{}", case.id);
+        common::validate(output.as_bytes())?;
     }
     Ok(())
+}
+
+fn observance_utc(
+    output: &str,
+    start: &str,
+    offset_property: &str,
+    offset: &str,
+) -> TestResult<jiff::Timestamp> {
+    let (_, observance) = output
+        .split_once(&format!("DTSTART:{start}\r\n"))
+        .ok_or("missing observance DTSTART")?;
+    let actual_offset = observance
+        .lines()
+        .take_while(|line| !line.starts_with("END:"))
+        .filter_map(|line| line.split_once(':'))
+        .find_map(|(name, value)| (name == offset_property).then_some(value))
+        .ok_or("missing observance offset")?;
+    assert_eq!(actual_offset, offset);
+    Ok(jiff::Timestamp::strptime(
+        "%Y%m%dT%H%M%S%z",
+        format!("{start}{actual_offset}"),
+    )?)
 }
 
 #[test]

@@ -130,8 +130,9 @@ impl EventFactory {
                 vec![parameter("FMTTYPE", "text/html")],
             ));
         }
-        // PHP renders URL through TextValue.
-        push_text(&mut properties, "URL", event.url.as_ref().map(crate::Uri::as_str));
+        if let Some(url) = &event.url {
+            properties.push(property("URL", Value::Uri(url.clone())));
+        }
         if let Some(occurrence) = &event.occurrence {
             add_occurrence(&mut properties, occurrence)?;
         }
@@ -174,6 +175,9 @@ impl EventFactory {
             ));
         }
         if let Some(rule) = &event.recurrence {
+            if let Some(occurrence) = &event.occurrence {
+                rule.validate_occurrence(occurrence)?;
+            }
             properties.push(property("RRULE", Value::Raw(rule.render()?)));
         }
         properties.extend_from_slice(&event.custom);
@@ -303,7 +307,7 @@ fn add_addresses<'a>(
 pub struct AlarmFactory;
 
 impl AlarmFactory {
-    /// Builds the action, trigger and optional repeat properties (PHP `AlarmFactory::createComponent`).
+    /// Builds the action, trigger, repeat and attendee properties (PHP `AlarmFactory::createComponent`).
     pub fn create_component(alarm: &Alarm) -> Component {
         let mut properties = match &alarm.action {
             AlarmAction::Audio => vec![property("ACTION", text("AUDIO"))],
@@ -340,6 +344,7 @@ impl AlarmFactory {
             properties.push(property("REPEAT", Value::Integer(i64::from(count))));
             properties.push(property("DURATION", Value::Duration(duration)));
         }
+        properties.extend(alarm.attendees.iter().map(AttendeeFactory::create_property));
         Component::known("VALARM", properties, Vec::new())
     }
 }

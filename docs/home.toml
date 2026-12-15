@@ -1,5 +1,5 @@
 tagline = "Rust port of eluceo/ical: fluent RFC 5545 iCalendar generation for Laravel for Rust."
-lead = "Builds RFC 5545 calendars, events, IANA timezone transitions, alarms, attendees, and attachments with 75-octet UTF-8 line folding, plus Laravel for Rust HTTP response and mail attachment helpers. Verified against 109 PHP 8.5 fixtures."
+lead = "Builds RFC 5545 calendars, events, IANA timezone transitions, alarms, attendees, and attachments with 75-octet UTF-8 line folding, plus Laravel for Rust HTTP response and mail attachment helpers. Verified against 110 PHP 8.5 fixtures."
 install = "cargo add --git https://github.com/bowerbird-si/laravel-rust-ical laravel-rust-ical"
 
 [[feature]]

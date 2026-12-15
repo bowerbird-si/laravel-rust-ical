@@ -45,6 +45,41 @@ impl Date {
         Self::new(result.year(), result.month() as u8, result.day() as u8)
     }
 
+    /// Adds signed calendar months (PHP `Date::add` with a month interval).
+    ///
+    /// Days beyond the end of the target month roll into the next month, as in PHP.
+    ///
+    /// ```
+    /// use laravel_rust_ical_core::Date;
+    ///
+    /// assert_eq!(Date::new(2026, 1, 15)?.add_months(1)?, Date::new(2026, 2, 15)?);
+    /// # Ok::<(), laravel_rust_ical_core::IcalError>(())
+    /// ```
+    pub fn add_months(self, months: i32) -> Result<Self, IcalError> {
+        self.shift_months(i64::from(months))
+    }
+
+    /// Adds signed calendar years (PHP `Date::add` with a year interval).
+    ///
+    /// February 29 rolls into March 1 when the target year is not a leap year.
+    ///
+    /// ```
+    /// use laravel_rust_ical_core::Date;
+    ///
+    /// assert_eq!(Date::new(2024, 2, 29)?.add_years(1)?, Date::new(2025, 3, 1)?);
+    /// # Ok::<(), laravel_rust_ical_core::IcalError>(())
+    /// ```
+    pub fn add_years(self, years: i32) -> Result<Self, IcalError> {
+        self.shift_months(i64::from(years) * 12)
+    }
+
+    fn shift_months(self, months: i64) -> Result<Self, IcalError> {
+        let target = i64::from(self.year()) * 12 + i64::from(self.month()) - 1 + months;
+        let year = i16::try_from(target.div_euclid(12)).map_err(|_| IcalError::InvalidDate)?;
+        let month = (target.rem_euclid(12) + 1) as u8;
+        Self::new(year, month, 1)?.add_days(i64::from(self.day()) - 1)
+    }
+
     /// Adds a day-based interval (PHP `Date::add`). Any nonzero time component is rejected.
     pub fn add_duration(self, duration: &Duration) -> Result<Self, IcalError> {
         if duration.has_time_components() {
@@ -213,11 +248,12 @@ impl fmt::Display for Duration {
         if self.days() != 0 {
             write!(formatter, "{}D", self.days())?;
         }
-        let parts = [(self.hours(), 'H'), (self.minutes(), 'M'), (self.seconds(), 'S')];
+        let (hours, minutes, seconds) = (self.hours(), self.minutes(), self.seconds());
+        let parts = [(hours, 'H'), (minutes, 'M'), (seconds, 'S')];
         if parts.iter().any(|&(number, _)| number != 0) {
             formatter.write_str("T")?;
             for (number, unit) in parts {
-                if number != 0 {
+                if number != 0 || (unit == 'M' && hours != 0 && seconds != 0) {
                     write!(formatter, "{number}{unit}")?;
                 }
             }
@@ -480,8 +516,10 @@ impl TimeZone {
         self
     }
 
-    /// Adds an initial observance and the IANA transitions through the inclusive end
+    /// Adds the initial state at `begin` and transitions strictly between `begin` and `end`
     /// (PHP `TimeZone::createFromPhpDateTimeZone`).
+    ///
+    /// Each observance expresses its start in local time using its `TZOFFSETFROM`.
     pub fn from_iana(tzid: &str, begin: Timestamp, end: Timestamp) -> Result<Self, IcalError> {
         if end.unix_seconds() < begin.unix_seconds() {
             return Err(IcalError::InvalidTimeZone);
@@ -492,27 +530,31 @@ impl TimeZone {
         let observances = zone
             .following(start)
             .map(|transition| transition.timestamp())
-            .take_while(|timestamp| timestamp.as_second() <= end.unix_seconds());
+            .take_while(|timestamp| timestamp.as_second() < end.unix_seconds());
         let transitions = std::iter::once(start)
             .chain(observances)
             .map(|timestamp| {
                 let info = zone.to_offset_info(timestamp);
-                let before = jiff::Timestamp::from_second(timestamp.as_second() - 1)
-                    .map_err(|_| IcalError::InvalidDateTime)?;
-                let previous = zone.to_offset(before);
+                let offset_from = if timestamp == start {
+                    info.offset()
+                } else {
+                    let before = jiff::Timestamp::from_second(timestamp.as_second() - 1)
+                        .map_err(|_| IcalError::InvalidDateTime)?;
+                    zone.to_offset(before)
+                };
                 let kind = if info.dst().is_dst() {
                     TimeZoneTransitionType::Daylight
                 } else {
                     TimeZoneTransitionType::Standard
                 };
-                let datetime = zone.to_datetime(timestamp);
+                let datetime = offset_from.to_datetime(timestamp);
                 if datetime.year() < 0 {
                     return Err(IcalError::InvalidDateTime);
                 }
                 Ok(TimeZoneTransition::new(
                     kind,
                     DateTime { datetime, tzid: None },
-                    previous.seconds(),
+                    offset_from.seconds(),
                     info.offset().seconds(),
                     info.abbreviation(),
                 ))

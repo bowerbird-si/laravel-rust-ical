@@ -4,6 +4,7 @@ use laravel::http::{IntoResponse, Response};
 
 use crate::{
     AdapterError, Calendar, IcalMethod, calendar_content_type, presentation::Component, validate_filename,
+    validate_method,
 };
 
 /// An iCalendar response that a Laravel handler can return directly.
@@ -51,7 +52,7 @@ impl CalendarResponse {
         Self::inline_component(component)?.into_download(filename)
     }
 
-    /// Uses already-rendered iCalendar text as the body of an inline response.
+    /// Uses trusted, already-rendered iCalendar text as the body of an inline response.
     pub fn from_ics(ics: impl Into<String>) -> Self {
         Self {
             body: ics.into(),
@@ -69,10 +70,13 @@ impl CalendarResponse {
         Ok(self)
     }
 
-    /// Sets the scheduling method parameter on `Content-Type`. The body is preserved as supplied.
-    pub fn with_method(mut self, method: IcalMethod) -> Self {
+    /// Sets the scheduling method parameter on `Content-Type`, preserving the body.
+    ///
+    /// Returns [`AdapterError::ConflictingMethod`] if a `VCALENDAR` method disagrees.
+    pub fn with_method(mut self, method: IcalMethod) -> Result<Self, AdapterError> {
+        validate_method(&self.body, method)?;
         self.method = Some(method);
-        self
+        Ok(self)
     }
 
     /// Returns the `Content-Type` header value.

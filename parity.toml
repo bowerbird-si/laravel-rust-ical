@@ -24,7 +24,7 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 109
+count = 110
 source = "self"
 
 [parity]
@@ -77,6 +77,7 @@ upstream = "Calendar::setPublishedTTL"
 status = "covered"
 core = true
 tests = [
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::clears_published_ttl_and_last_modified",
     "crates/laravel-rust-ical-core/tests/conformance.rs::calendars_match_php",
     "conformance/cases/calendars.json#calendar-metadata-and-ttl",
 ]
@@ -89,7 +90,7 @@ core = true
 tests = [
     "crates/laravel-rust-ical-core/tests/conformance.rs::calendars_match_php",
     "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::event_replacement_builders_and_explicit_stamp",
-    "conformance/cases/calendars.json#calendar-full-with-timezone",
+    "conformance/cases/calendars.json#calendar-stored-events-order",
 ]
 
 [[ability]]
@@ -130,6 +131,7 @@ upstream = "Event::setLastModified"
 status = "covered"
 core = true
 tests = [
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::clears_published_ttl_and_last_modified",
     "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
     "conformance/cases/events.json#event-last-modified",
 ]
@@ -170,9 +172,11 @@ tests = [
 [[ability]]
 id = "event-url"
 upstream = "Event::setUrl and Event::unsetUrl"
-status = "covered"
+status = "diverged"
+reason = "Serializes URL as a RFC 5545 URI value instead of TEXT so commas and semicolons inside URLs are preserved verbatim."
 core = true
 tests = [
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::serializes_uris_without_text_escaping_or_mailto_header_delimiters",
     "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
     "conformance/cases/events.json#event-summary-description-html-url",
     "conformance/cases/events.json#event-unset-optional-fields",
@@ -480,7 +484,8 @@ tests = [
 [[ability]]
 id = "timezone-iana"
 upstream = "TimeZone::createFromPhpDateTimeZone with local start times and previous and current offsets"
-status = "covered"
+status = "diverged"
+reason = "Formats VTIMEZONE transition DTSTART values in local time using TZOFFSETFROM per RFC 5545 section 3.6.5 so calendar clients reconstruct the exact UTC transition instant."
 core = true
 tests = [
     "crates/laravel-rust-ical-core/tests/conformance.rs::timezones_match_php",
@@ -505,9 +510,11 @@ tests = [
 [[ability]]
 id = "email-address"
 upstream = "EmailAddress validation and mailto URI conversion"
-status = "covered"
+status = "diverged"
+reason = "Percent-encodes reserved characters in mailto addresses according to RFC 6068 section 2."
 core = true
 tests = [
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::serializes_uris_without_text_escaping_or_mailto_header_delimiters",
     "crates/laravel-rust-ical-core/tests/conformance.rs::validation_matches_php",
     "conformance/cases/validation.json#email-valid",
     "conformance/cases/validation.json#email-valid-plus-subdomain",
@@ -519,9 +526,11 @@ tests = [
 [[ability]]
 id = "uri-validation"
 upstream = "Uri supports absolute schemes and rejects malformed URI input"
-status = "covered"
+status = "diverged"
+reason = "Requires well-formed percent escapes and a nonempty host in URIs with an explicit authority."
 core = true
 tests = [
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::rejects_invalid_uri_email_and_timezone_inputs",
     "crates/laravel-rust-ical-core/tests/conformance.rs::validation_matches_php",
     "conformance/cases/validation.json#uri-valid-https",
     "conformance/cases/validation.json#uri-valid-custom-scheme",
@@ -547,10 +556,11 @@ tests = [
 
 [[ability]]
 id = "date-add"
-upstream = "Date::add supports day arithmetic and rejects intervals with clock units"
+upstream = "Date::add supports day, month, and year arithmetic and rejects intervals with clock units"
 status = "covered"
 core = true
 tests = [
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::date_month_and_year_arithmetic_matches_php_rollover",
     "crates/laravel-rust-ical-core/tests/conformance.rs::validation_matches_php",
     "conformance/cases/validation.json#date-add-days",
     "conformance/cases/validation.json#date-add-rejects-time",
@@ -589,9 +599,11 @@ tests = [
 [[ability]]
 id = "duration-value"
 upstream = "DurationValue normalizes PHP intervals, including weeks, signed intervals and zero"
-status = "covered"
+status = "diverged"
+reason = "Includes 0M between nonzero hours and seconds as required by RFC 5545 section 3.3.6."
 core = true
 tests = [
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::email_alarms_render_recipients_and_strict_durations",
     "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_values_match_php",
     "conformance/cases/presentation.json#duration-30-days",
     "conformance/cases/presentation.json#duration-negative-30-days",

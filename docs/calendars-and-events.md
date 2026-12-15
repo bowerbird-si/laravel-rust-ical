@@ -107,7 +107,7 @@ pub fn build_attended_event(
 - **Status:** `with_status(EventStatus::Confirmed)` renders `STATUS` (`CANCELLED`, `CONFIRMED`, `TENTATIVE`); `with_ms_busy_status(MsBusyStatus::Busy)` renders Outlook's `X-MICROSOFT-CDO-BUSYSTATUS` and `X-MICROSOFT-CDO-INTENDEDSTATUS`.
 - **Transparency:** `with_transparency(Transparency::Transparent)` renders `TRANSP:TRANSPARENT` or `TRANSP:OPAQUE`.
 - **Attachments:** `Attachment::from_uri(Uri)` emits `ATTACH`, and `Attachment::from_binary(BinaryContent)` emits Base64 with `ENCODING=BASE64;VALUE=BINARY` plus optional `FMTTYPE`.
-- **Recurrence rules:** `RecurrenceRule::new(RecurrenceFrequency::Weekly)` supports `with_interval`, `with_count`, `with_until` / `with_until_date` / `with_until_local`, `with_by_day`, `with_by_month`, `with_by_month_day`, and `with_week_start`. Calling both `with_count` and `with_until*` returns `IcalError::InvalidRecurrenceRule` per RFC 5545 section 3.3.10.
+- **Recurrence rules:** `RecurrenceRule::new(RecurrenceFrequency::Weekly)` supports `with_interval`, `with_count`, `with_until` / `with_until_date` / `with_until_local`, `with_by_day`, `with_by_month`, `with_by_month_day`, and `with_week_start`. Calling both `with_count` and `with_until*` returns `IcalError::InvalidRecurrenceRule` per RFC 5545 section 3.3.10. Match `UNTIL` to the occurrence start. Use `with_until_date` for all-day events, `with_until_local` for floating events, and `with_until` for UTC or `TZID` events.
 - **Custom properties:** Use `add_custom_property(Property::new(...))` on `Event` or `Calendar`, or `Component::with_property(...)` on the presentation layer to add `METHOD`, `SEQUENCE`, or vendor `X-` properties.
 
 ## Streaming events

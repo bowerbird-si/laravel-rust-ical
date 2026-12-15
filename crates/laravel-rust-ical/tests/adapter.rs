@@ -9,7 +9,8 @@ use laravel_rust_ical::{
     AdapterError, Calendar, CalendarLaravelExt, CalendarResponse, Date, Event, IcalError, IcalMethod,
     RecurrenceFrequency, RecurrenceRule, SingleDay, Timestamp, UniqueIdentifier, ical_attachment,
     ical_attachment_with_method, ical_component_attachment, ical_component_attachment_with_method,
-    ical_download, ical_response, presentation::CalendarFactory,
+    ical_download, ical_response,
+    presentation::{CalendarFactory, Property, Value},
 };
 
 type TestResult<T = ()> = Result<T, Box<dyn std::error::Error>>;
@@ -76,7 +77,7 @@ async fn responses_encode_utf8_filenames_and_support_mime_methods() -> TestResul
     let filename = "Café 会議 *'%.ics";
     let parameters =
         "filename=\"Caf_ __ *'%.ics\"; filename*=UTF-8''Caf%C3%A9%20%E4%BC%9A%E8%AD%B0%20%2A%27%25.ics";
-    let download = CalendarResponse::download(&calendar()?, filename)?.with_method(IcalMethod::Request);
+    let download = CalendarResponse::download(&calendar()?, filename)?.with_method(IcalMethod::Request)?;
     assert_response(
         download.into_response(),
         REQUEST,
@@ -93,6 +94,47 @@ async fn responses_encode_utf8_filenames_and_support_mime_methods() -> TestResul
         &format!("inline; {parameters}"),
     )
     .await
+}
+
+#[test]
+fn mime_method_must_match_the_calendar_method() -> TestResult {
+    let calendar =
+        calendar()?.add_custom_property(Property::new("METHOD", Value::Text("REQUEST".into()), vec![])?);
+    let response = CalendarResponse::inline(&calendar)?.with_method(IcalMethod::Request)?;
+    assert_eq!(response.content_type(), REQUEST);
+    assert_eq!(response.body(), calendar.render()?);
+
+    let attachment = ical_attachment_with_method(&calendar, "invite.ics", IcalMethod::Request)?;
+    assert_eq!(attachment.mime_type(), REQUEST);
+    let component = CalendarFactory::create_calendar(&calendar)?;
+    for error in [
+        CalendarResponse::inline(&calendar)?
+            .with_method(IcalMethod::Cancel)
+            .err(),
+        ical_attachment_with_method(&calendar, "invite.ics", IcalMethod::Cancel).err(),
+        ical_component_attachment_with_method(&component, "invite.ics", IcalMethod::Cancel).err(),
+    ] {
+        assert!(matches!(
+            error,
+            Some(AdapterError::ConflictingMethod { calendar, mime: IcalMethod::Cancel })
+                if calendar == "REQUEST"
+        ));
+    }
+    let folded = concat!(
+        "begin:vcalendar\r\n",
+        "method;X-NOTE=\"a:b\":re\r\n quest\r\n",
+        "BEGIN:VEVENT\r\nMETHOD:CANCEL\r\nEND:VEVENT\r\n",
+        "end:vcalendar\r\n",
+    );
+    let response = CalendarResponse::from_ics(folded).with_method(IcalMethod::Request)?;
+    assert_eq!(response.body(), folded);
+    assert_eq!(response.content_type(), REQUEST);
+    assert!(matches!(
+        CalendarResponse::from_ics(folded).with_method(IcalMethod::Cancel),
+        Err(AdapterError::ConflictingMethod { calendar, mime: IcalMethod::Cancel })
+            if calendar == "request"
+    ));
+    Ok(())
 }
 
 #[tokio::test]

@@ -356,7 +356,7 @@ impl Organizer {
 }
 
 /// An event participant (PHP `Attendee`).
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Attendee {
     pub(crate) email: EmailAddress,
     pub(crate) calendar_user_type: Option<CalendarUserType>,
@@ -475,6 +475,10 @@ pub enum AlarmAction {
         description: String,
     },
     /// Sends an email (PHP `EmailAction`).
+    ///
+    /// RFC 5545 section 3.6.6 requires at least one recipient. Use
+    /// [`Alarm::add_attendee`] to add an `ATTENDEE` property. An empty recipient list
+    /// retains the PHP rendering.
     Email {
         /// Email subject (PHP `EmailAction::getSummary`).
         summary: String,
@@ -504,6 +508,7 @@ pub struct Alarm {
     pub(crate) action: AlarmAction,
     pub(crate) trigger: AlarmTrigger,
     pub(crate) repeat: Option<(u32, Duration)>,
+    pub(crate) attendees: Vec<Attendee>,
 }
 
 impl Alarm {
@@ -513,7 +518,32 @@ impl Alarm {
             action,
             trigger,
             repeat: None,
+            attendees: Vec::new(),
         }
+    }
+
+    /// Appends a recipient to an email alarm (RFC 5545 section 3.6.6).
+    /// PHP `EmailAction` has no recipient builder.
+    ///
+    /// ```
+    /// use laravel_rust_ical_core::{Alarm, AlarmAction, AlarmTrigger, Attendee, EmailAddress, Timestamp};
+    ///
+    /// let alarm = Alarm::new(
+    ///     AlarmAction::Email { summary: "Reminder".into(), description: "Meeting soon".into() },
+    ///     AlarmTrigger::Absolute(Timestamp::from_utc(2026, 12, 15, 9, 0, 0)?),
+    /// ).add_attendee(Attendee::new(EmailAddress::new("guest@example.test")?));
+    /// # Ok::<(), laravel_rust_ical_core::IcalError>(())
+    /// ```
+    pub fn add_attendee(mut self, attendee: Attendee) -> Self {
+        self.attendees.push(attendee);
+        self
+    }
+
+    /// Replaces the recipients of an email alarm, for example `alarm.with_attendees([recipient])`.
+    /// PHP `EmailAction` has no recipient builder.
+    pub fn with_attendees(mut self, attendees: impl IntoIterator<Item = Attendee>) -> Self {
+        self.attendees = attendees.into_iter().collect();
+        self
     }
 
     /// Sets the repeat count and interval (PHP `Alarm::withRepeat`).
@@ -599,6 +629,12 @@ impl Event {
     /// Sets the last modified (PHP `Event::setLastModified`).
     pub fn with_last_modified(mut self, value: Timestamp) -> Self {
         self.last_modified = Some(value);
+        self
+    }
+
+    /// Clears the value (PHP `Event::setLastModified(null)`), for example `builder.unset_last_modified()`.
+    pub fn unset_last_modified(mut self) -> Self {
+        self.last_modified = None;
         self
     }
 
@@ -820,6 +856,12 @@ impl Calendar {
     /// Sets the published ttl (PHP `Calendar::setPublishedTTL`).
     pub fn with_published_ttl(mut self, value: Duration) -> Self {
         self.published_ttl = Some(value);
+        self
+    }
+
+    /// Clears the value (PHP `Calendar::setPublishedTTL(null)`), for example `builder.unset_published_ttl()`.
+    pub fn unset_published_ttl(mut self) -> Self {
+        self.published_ttl = None;
         self
     }
 

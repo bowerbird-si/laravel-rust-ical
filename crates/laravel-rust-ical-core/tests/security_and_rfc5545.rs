@@ -20,13 +20,16 @@ fn text_fields_cannot_create_content_lines_or_components() -> TestResult {
         .with_html_description(input)
         .with_location(Location::new(input))
         .add_category(Category::new(input))
-        .add_alarm(Alarm::new(
-            AlarmAction::Email {
-                summary: input.into(),
-                description: input.into(),
-            },
-            AlarmTrigger::Absolute(Timestamp::from_utc(2026, 12, 15, 9, 0, 0)?),
-        ));
+        .add_alarm(
+            Alarm::new(
+                AlarmAction::Email {
+                    summary: input.into(),
+                    description: input.into(),
+                },
+                AlarmTrigger::Absolute(Timestamp::from_utc(2026, 12, 15, 9, 0, 0)?),
+            )
+            .add_attendee(Attendee::new(EmailAddress::new("guest@example.test")?)),
+        );
     let zone = TimeZone::new(input).add_transition(TimeZoneTransition::new(
         TimeZoneTransitionType::Standard,
         DateTime::floating(2026, 1, 1, 0, 0, 0)?,
@@ -170,6 +173,11 @@ fn validates_names_and_literal_content_lines() {
             Err(IcalError::InvalidContentLine)
         );
     }
+    assert!(ContentLine::new("X-NAME:a\tb").is_ok());
+    assert_eq!(
+        Value::Raw("a\tb".into()).render(),
+        Err(IcalError::InvalidContentLine)
+    );
 }
 
 #[test]
@@ -184,6 +192,14 @@ fn rejects_invalid_uri_email_and_timezone_inputs() -> TestResult {
         "noscheme",
         "1https://example.test",
         "https:",
+        "http://",
+        "https:///path",
+        "http://:80",
+        "https://user@:443",
+        "https://[]/path",
+        "https://example.com/%ZZ",
+        "https://example.com/%2",
+        "https://example.com/%",
     ] {
         assert_eq!(Uri::new(uri), Err(IcalError::InvalidUri), "{uri:?}");
     }
@@ -218,6 +234,109 @@ fn rejects_invalid_uri_email_and_timezone_inputs() -> TestResult {
         EmailAddress::new("guest+ics@example.test")?.to_uri().as_str(),
         "mailto:guest+ics@example.test"
     );
+    Ok(())
+}
+
+#[test]
+fn serializes_uris_without_text_escaping_or_mailto_header_delimiters() -> TestResult {
+    let url = "https://example.org/events?a=1,2;b=3";
+    let email = EmailAddress::new("guest?subject=#value%2F&x/y^z@example.test")?;
+    let mailto = "mailto:guest%3Fsubject%3D%23value%252F%26x%2Fy%5Ez@example.test";
+    assert_eq!(email.to_uri().as_str(), mailto);
+    assert_eq!(Uri::new(mailto)?, email.to_uri());
+    assert!(Uri::new("https://user@[::1]:443/%2f").is_ok());
+
+    let event = Event::new()?
+        .with_url(Uri::new(url)?)
+        .add_attendee(Attendee::new(email));
+    let output = Calendar::with_events([event]).render()?;
+    common::validate(output.as_bytes())?;
+    let lines = common::unfold(output.as_bytes())?;
+    assert!(lines.contains(&format!("URL:{url}")));
+    assert!(lines.contains(&format!("ATTENDEE:{mailto}")));
+    Ok(())
+}
+
+#[test]
+fn checks_recurrence_until_against_the_start_type() -> TestResult {
+    let date = Date::new(2026, 12, 15)?;
+    let timestamp = Timestamp::from_utc(2026, 12, 15, 9, 0, 0)?;
+    let local = DateTime::floating(2026, 12, 15, 9, 0, 0)?;
+    let utc = DateTime::utc(2026, 12, 15, 9, 0, 0)?;
+    let zoned = DateTime::in_timezone(2026, 12, 15, 9, 0, 0, "Europe/Berlin")?;
+    let rule = RecurrenceRule::new(RecurrenceFrequency::Daily);
+    let rules = [
+        (rule.clone().with_until_date(date), "20261215"),
+        (rule.clone().with_until(timestamp), "20261215T090000Z"),
+        (rule.with_until_local(local.clone()), "20261215T090000"),
+    ];
+    let occurrences: [(Occurrence, usize); 5] = [
+        (SingleDay::new(date).into(), 0),
+        (MultiDay::new(date, date).into(), 0),
+        (TimeSpan::new(utc.clone(), utc).into(), 1),
+        (TimeSpan::new(zoned.clone(), zoned).into(), 1),
+        (TimeSpan::new(local.clone(), local).into(), 2),
+    ];
+    for (occurrence, valid_index) in occurrences {
+        for (index, (rule, until)) in rules.iter().enumerate() {
+            let event = Event::new()?
+                .with_occurrence(occurrence.clone())
+                .with_recurrence_rule(rule.clone());
+            let rendered = Calendar::with_events([event]).render();
+            if index == valid_index {
+                let output = rendered?;
+                assert!(output.contains(&format!("RRULE:FREQ=DAILY;UNTIL={until}\r\n")));
+                common::validate(output.as_bytes())?;
+            } else {
+                assert_eq!(rendered, Err(IcalError::InvalidRecurrenceRule));
+            }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn email_alarms_render_recipients_and_strict_durations() -> TestResult {
+    use laravel_rust_ical_core::presentation::AlarmFactory;
+
+    let alarm = Alarm::new(
+        AlarmAction::Email {
+            summary: "Reminder".into(),
+            description: "Meeting soon".into(),
+        },
+        AlarmTrigger::Absolute(Timestamp::from_utc(2026, 12, 15, 9, 0, 0)?),
+    )
+    .with_repeat(2, Duration::from_seconds(3602));
+    let output = AlarmFactory::create_component(&alarm).render()?;
+    assert_eq!(
+        common::validate(output.as_bytes()),
+        Err("EMAIL VALARM requires ATTENDEE".into())
+    );
+
+    let alarm = alarm
+        .add_attendee(Attendee::new(EmailAddress::new("old@example.test")?))
+        .with_attendees([Attendee::new(EmailAddress::new("first@example.test")?)])
+        .add_attendee(Attendee::new(EmailAddress::new("second@example.test")?));
+    let output = AlarmFactory::create_component(&alarm).render()?;
+    common::validate(output.as_bytes())?;
+    assert!(output.contains(concat!(
+        "DURATION:PT1H0M2S\r\n",
+        "ATTENDEE:mailto:first@example.test\r\n",
+        "ATTENDEE:mailto:second@example.test\r\n",
+    )));
+    assert!(!output.contains("old@example.test"));
+    Ok(())
+}
+
+#[test]
+fn clears_published_ttl_and_last_modified() -> TestResult {
+    let stamp = Timestamp::from_utc(2026, 12, 15, 9, 0, 0)?;
+    let event = Event::with_identity(UniqueIdentifier::new("stamp"), stamp);
+    let baseline = Calendar::with_events([event.clone()]).render()?;
+    let calendar = Calendar::with_events([event.with_last_modified(stamp).unset_last_modified()])
+        .with_published_ttl(Duration::from_days(1))
+        .unset_published_ttl();
+    assert_eq!(calendar.render()?, baseline);
     Ok(())
 }
 
@@ -390,14 +509,34 @@ fn timezone_range_uses_previous_offset_at_a_boundary() -> TestResult {
     let zone = TimeZone::from_iana("Europe/Berlin", before, boundary)?;
     let output = Calendar::new().add_time_zone(zone).render()?;
     common::validate(output.as_bytes())?;
-    assert!(output.contains(
-        "BEGIN:DAYLIGHT\r\nDTSTART:20200329T030000\r\nTZNAME:CEST\r\nTZOFFSETTO:+0200\r\nTZOFFSETFROM:+0100"
-    ));
+    assert!(!output.contains("BEGIN:DAYLIGHT"));
+
+    let after = Timestamp::from_unix_seconds(boundary.unix_seconds() + 1)?;
+    let zone = TimeZone::from_iana("Europe/Berlin", before, after)?;
+    let output = Calendar::new().add_time_zone(zone).render()?;
+    common::validate(output.as_bytes())?;
+    let (_, daylight) = output
+        .split_once("BEGIN:DAYLIGHT\r\n")
+        .ok_or("missing DAYLIGHT")?;
+    let start = daylight
+        .lines()
+        .find_map(|line| line.strip_prefix("DTSTART:"))
+        .ok_or("missing DTSTART")?;
+    let offset_from = daylight
+        .lines()
+        .find_map(|line| line.strip_prefix("TZOFFSETFROM:"))
+        .ok_or("missing TZOFFSETFROM")?;
+    assert_eq!((start, offset_from), ("20200329T020000", "+0100"));
+    let reconstructed_utc = jiff::Timestamp::strptime("%Y%m%dT%H%M%S%z", format!("{start}{offset_from}"))?;
+    assert_eq!(reconstructed_utc.as_second(), boundary.unix_seconds());
+
     let zone = TimeZone::from_iana("Europe/Berlin", boundary, boundary)?;
     let output = Calendar::new().add_time_zone(zone).render()?;
     common::validate(output.as_bytes())?;
     assert_eq!(output.matches("BEGIN:DAYLIGHT").count(), 1);
-    assert!(output.contains("TZOFFSETTO:+0200\r\nTZOFFSETFROM:+0100"));
+    assert!(
+        output.contains("DTSTART:20200329T030000\r\nTZNAME:CEST\r\nTZOFFSETTO:+0200\r\nTZOFFSETFROM:+0200")
+    );
     Ok(())
 }
 
@@ -418,5 +557,34 @@ fn rejects_invalid_date_and_duration_formats() -> TestResult {
     assert_eq!(Duration::zero().negated().to_string(), "PT0S");
     assert_eq!(Duration::from_seconds(90).to_string(), "PT1M30S");
     assert_eq!(Duration::from_minutes(-15).to_string(), "-PT15M");
+    Ok(())
+}
+
+#[test]
+fn date_month_and_year_arithmetic_matches_php_rollover() -> TestResult {
+    assert_eq!(
+        Date::parse("2026-01-15")?.add_months(1)?,
+        Date::parse("2026-02-15")?
+    );
+    assert_eq!(
+        Date::parse("2026-01-31")?.add_months(1)?,
+        Date::parse("2026-03-03")?
+    );
+    assert_eq!(
+        Date::parse("2026-03-31")?.add_months(-1)?,
+        Date::parse("2026-03-03")?
+    );
+    assert_eq!(
+        Date::parse("2024-02-29")?.add_years(1)?,
+        Date::parse("2025-03-01")?
+    );
+    assert_eq!(
+        Date::parse("9999-12-01")?.add_months(1),
+        Err(IcalError::InvalidDate)
+    );
+    assert_eq!(
+        Date::parse("0000-01-01")?.add_years(i32::MIN),
+        Err(IcalError::InvalidDate)
+    );
     Ok(())
 }

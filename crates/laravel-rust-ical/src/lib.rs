@@ -17,7 +17,7 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
-use std::fmt;
+use std::{borrow::Cow, fmt};
 
 use laravel::{http::Response, mail::Attachment as MailAttachment};
 
@@ -43,6 +43,14 @@ pub enum AdapterError {
     /// The supplied filename was blank or contained a disallowed character.
     #[error("invalid iCalendar filename {0:?}")]
     InvalidFilename(String),
+    /// The rendered calendar and requested MIME scheduling methods differ.
+    #[error("VCALENDAR METHOD {calendar:?} conflicts with MIME method {mime}")]
+    ConflictingMethod {
+        /// The value in the calendar body.
+        calendar: String,
+        /// The requested MIME method.
+        mime: IcalMethod,
+    },
 }
 
 /// An iTIP scheduling method for the `text/calendar` media type.
@@ -164,6 +172,45 @@ fn validate_filename(filename: String) -> Result<String, AdapterError> {
         return Err(AdapterError::InvalidFilename(filename));
     }
     Ok(filename)
+}
+
+fn validate_method(body: &str, mime: IcalMethod) -> Result<(), AdapterError> {
+    let mut calendar_depth = 0usize;
+    let mut lines = body.lines().peekable();
+    while let Some(line) = lines.next() {
+        let mut line = Cow::Borrowed(line);
+        while let Some(continuation) = lines.next_if(|next| next.starts_with([' ', '\t'])) {
+            line.to_mut().push_str(&continuation[1..]);
+        }
+        let mut quoted = false;
+        let Some((name, value)) = line.split_once(|ch| {
+            if ch == '"' {
+                quoted = !quoted;
+            }
+            ch == ':' && !quoted
+        }) else {
+            continue;
+        };
+        if name.eq_ignore_ascii_case("BEGIN") {
+            if calendar_depth > 0 || value.eq_ignore_ascii_case("VCALENDAR") {
+                calendar_depth += 1;
+            }
+        } else if name.eq_ignore_ascii_case("END") {
+            calendar_depth = calendar_depth.saturating_sub(1);
+        } else if calendar_depth == 1
+            && name
+                .split(';')
+                .next()
+                .is_some_and(|name| name.eq_ignore_ascii_case("METHOD"))
+            && !value.eq_ignore_ascii_case(mime.as_str())
+        {
+            return Err(AdapterError::ConflictingMethod {
+                calendar: value.into(),
+                mime,
+            });
+        }
+    }
+    Ok(())
 }
 
 fn calendar_content_type(method: Option<IcalMethod>) -> String {

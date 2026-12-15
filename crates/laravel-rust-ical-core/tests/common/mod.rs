@@ -221,6 +221,9 @@ impl<'a> Component<'a> {
                     "EMAIL" => {
                         self.require("DESCRIPTION")?;
                         self.require("SUMMARY")?;
+                        if self.lookup("ATTENDEE").is_none() {
+                            return Err("EMAIL VALARM requires ATTENDEE".into());
+                        }
                     }
                     _ => {}
                 }

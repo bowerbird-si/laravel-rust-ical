@@ -30,13 +30,16 @@ pub fn calendar_with_berlin_timezone() -> Result<Calendar, IcalError> {
 }
 ```
 
-`TimeZone::from_iana` emits an initial state component at `begin` plus every `STANDARD` and `DAYLIGHT` transition inside `(begin, end]`, matching PHP's `TimeZone::createFromPhpDateTimeZone`. You can also construct transitions manually with `TimeZone::new("Europe/Example").add_transition(TimeZoneTransition::new(...))`.
+`TimeZone::from_iana` emits the initial state at `begin` and each `STANDARD` and `DAYLIGHT` transition inside `(begin, end)`. The initial state uses the offset active at `begin` for both offset fields. Each subsequent transition uses the previous offset (`TZOFFSETFROM`) to express its local `DTSTART`. For example, Berlin's spring 2020 observance starts at `20200329T020000` with `TZOFFSETFROM:+0100`, which reconstructs the onset at 01:00 UTC. This differs from the PHP fixture's post-transition wall time. [RFC 5545 section 3.6.5](https://www.rfc-editor.org/rfc/rfc5545.html#section-3.6.5)
+
+You can also construct transitions manually with `TimeZone::new("Europe/Example").add_transition(TimeZoneTransition::new(...))`.
 
 ## Alarms (`VALARM`)
 
 Attach one or more `Alarm` values to an `Event` with `add_alarm`. Each alarm combines an `AlarmAction` with an `AlarmTrigger`:
 
 - **Actions:** `AlarmAction::Audio`, `AlarmAction::Display { description }`, and `AlarmAction::Email { summary, description }`.
+- **Email recipients:** RFC 5545 section 3.6.6 requires at least one `ATTENDEE` on an `ACTION:EMAIL` alarm. Use `Alarm::add_attendee` to add a recipient or `Alarm::with_attendees` to replace the recipient list. Leaving the list empty retains the PHP `EmailAction` output.
 - **Relative triggers:** `AlarmTrigger::Relative { duration, related_to_end: false }` fires relative to `DTSTART` (set `related_to_end: true` to emit `TRIGGER;RELATED=END:...`).
 - **Absolute triggers:** `AlarmTrigger::Absolute(Timestamp)` emits `TRIGGER;VALUE=DATE-TIME:YYYYMMDDTHHMMSSZ`.
 - **Repeats:** Chain `.with_repeat(count, interval)` to emit `REPEAT` and `DURATION` together, or `.without_repeat()` to clear them.

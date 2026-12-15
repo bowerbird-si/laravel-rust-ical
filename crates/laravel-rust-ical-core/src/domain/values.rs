@@ -81,8 +81,20 @@ impl EmailAddress {
     }
 
     /// Converts the address into a `mailto:` URI (PHP `EmailAddress::toUri`).
+    /// Percent-encodes address characters as required by RFC 6068 section 2.
     pub fn to_uri(&self) -> Uri {
-        Uri(format!("mailto:{}", self.as_str()))
+        const HEX: &[u8; 16] = b"0123456789ABCDEF";
+        let mut uri = String::from("mailto:");
+        for byte in self.as_str().bytes() {
+            if byte.is_ascii_alphanumeric() || b"-._~!$'*+@".contains(&byte) {
+                uri.push(char::from(byte));
+            } else {
+                uri.push('%');
+                uri.push(char::from(HEX[usize::from(byte >> 4)]));
+                uri.push(char::from(HEX[usize::from(byte & 0x0f)]));
+            }
+        }
+        Uri(uri)
     }
 }
 
@@ -91,7 +103,11 @@ impl EmailAddress {
 pub struct Uri(String);
 
 impl Uri {
-    /// Checks the URI scheme and excludes characters forbidden in content lines (PHP `Uri::__construct`).
+    /// Checks basic absolute URI syntax (PHP `Uri::__construct`).
+    ///
+    /// Requires an ASCII scheme starting with a letter, a nonempty remainder, and a
+    /// nonempty host if the remainder begins with `//`. Each `%` must be followed by two
+    /// ASCII hexadecimal digits. Whitespace, control characters, `"`, `<`, and `>` are rejected.
     pub fn new(value: impl Into<String>) -> Result<Self, IcalError> {
         let value = value.into();
         let (scheme, rest) = value.split_once(':').ok_or(IcalError::InvalidUri)?;
@@ -100,6 +116,16 @@ impl Uri {
                 .bytes()
                 .all(|byte| byte.is_ascii_alphanumeric() || b"+.-".contains(&byte))
             || rest.is_empty()
+            || rest
+                .strip_prefix("//")
+                .is_some_and(|authority| !has_host(authority))
+            || rest.bytes().enumerate().any(|(index, byte)| {
+                byte == b'%'
+                    && !rest
+                        .as_bytes()
+                        .get(index + 1..index + 3)
+                        .is_some_and(|digits| digits.iter().all(u8::is_ascii_hexdigit))
+            })
             || rest
                 .chars()
                 .any(|ch| ch.is_control() || ch.is_whitespace() || matches!(ch, '"' | '<' | '>'))
@@ -113,6 +139,15 @@ impl Uri {
     pub fn as_str(&self) -> &str {
         &self.0
     }
+}
+
+fn has_host(remainder: &str) -> bool {
+    let authority = remainder.split(['/', '?', '#']).next().unwrap_or_default();
+    let host_port = authority.rsplit_once('@').map_or(authority, |(_, host)| host);
+    if let Some(literal) = host_port.strip_prefix('[') {
+        return literal.split_once(']').is_some_and(|(host, _)| !host.is_empty());
+    }
+    !host_port.split(':').next().unwrap_or_default().is_empty()
 }
 
 /// Latitude and longitude in degrees (PHP `GeographicPosition`).

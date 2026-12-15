@@ -4,7 +4,7 @@ use laravel::mail::Attachment;
 
 use crate::{
     AdapterError, Calendar, IcalError, IcalMethod, calendar_content_type, presentation::Component,
-    validate_filename,
+    validate_filename, validate_method,
 };
 
 /// Renders a calendar into a mail attachment (PHP `CalendarFactory::createCalendar`).
@@ -25,7 +25,8 @@ pub fn ical_attachment(calendar: &Calendar, filename: impl Into<String>) -> Resu
 /// Renders a calendar into a mail attachment with the given MIME scheduling method.
 ///
 /// Uses the equivalent of PHP's `CalendarFactory::createCalendar`. Set the calendar's corresponding
-/// `METHOD` property separately.
+/// `METHOD` property separately. A conflicting calendar method returns
+/// [`AdapterError::ConflictingMethod`].
 pub fn ical_attachment_with_method(
     calendar: &Calendar,
     filename: impl Into<String>,
@@ -45,7 +46,8 @@ pub fn ical_component_attachment(
 /// Renders a component into an attachment with the given MIME scheduling method.
 ///
 /// Uses the equivalent of PHP's `Component::__toString`. Set the component's corresponding
-/// `METHOD` property separately when attaching a calendar.
+/// `METHOD` property separately when attaching a calendar. A conflicting calendar
+/// method returns [`AdapterError::ConflictingMethod`].
 pub fn ical_component_attachment_with_method(
     component: &Component,
     filename: impl Into<String>,
@@ -59,7 +61,10 @@ fn attachment(
     filename: String,
     method: Option<IcalMethod>,
 ) -> Result<Attachment, AdapterError> {
-    let bytes = ics?.into_bytes();
+    let body = ics?;
     let filename = validate_filename(filename)?;
-    Ok(Attachment::from_bytes(bytes, filename).content_type(calendar_content_type(method)))
+    if let Some(method) = method {
+        validate_method(&body, method)?;
+    }
+    Ok(Attachment::from_bytes(body.into_bytes(), filename).content_type(calendar_content_type(method)))
 }

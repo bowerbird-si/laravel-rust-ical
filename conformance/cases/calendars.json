@@ -39,6 +39,25 @@
       }
     },
     {
+      "id": "calendar-stored-events-order",
+      "fn": "render_calendar",
+      "calendar": {
+        "use_generator": false,
+        "events": [
+          {
+            "uid": "stored-1",
+            "touched_at": { "datetime": "2026-01-02 15:00:00", "timezone": "UTC" },
+            "occurrence": { "type": "single_day", "date": "2026-01-02" }
+          },
+          {
+            "uid": "stored-2",
+            "touched_at": { "datetime": "2026-01-01 15:00:00", "timezone": "UTC" },
+            "occurrence": { "type": "single_day", "date": "2026-01-01" }
+          }
+        ]
+      }
+    },
+    {
       "id": "calendar-full-with-timezone",
       "fn": "render_calendar",
       "calendar": {

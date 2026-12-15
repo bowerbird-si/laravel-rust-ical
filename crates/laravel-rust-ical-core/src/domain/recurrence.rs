@@ -1,6 +1,6 @@
 use crate::presentation::{DateTimeValueKind, Value};
 
-use super::{Date, DateTime, IcalError, Timestamp};
+use super::{Date, DateTime, IcalError, Occurrence, Timestamp};
 
 /// RFC 5545 recurrence frequency.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -157,6 +157,21 @@ impl RecurrenceRule {
     pub fn with_week_start(mut self, day: Weekday) -> Self {
         self.week_start = Some(day);
         self
+    }
+
+    pub(crate) fn validate_occurrence(&self, occurrence: &Occurrence) -> Result<(), IcalError> {
+        let compatible = match (&self.until, occurrence) {
+            (None, _) => true,
+            (Some(RecurrenceEnd::Date(_)), Occurrence::SingleDay(_) | Occurrence::MultiDay(_)) => true,
+            (Some(RecurrenceEnd::Timestamp(_)), Occurrence::TimeSpan(span)) => span.begin().has_time_zone(),
+            (Some(RecurrenceEnd::Local(_)), Occurrence::TimeSpan(span)) => !span.begin().has_time_zone(),
+            _ => false,
+        };
+        if compatible {
+            Ok(())
+        } else {
+            Err(IcalError::InvalidRecurrenceRule)
+        }
     }
 
     /// Validates the parts and produces an RFC 5545 `RRULE` value.
