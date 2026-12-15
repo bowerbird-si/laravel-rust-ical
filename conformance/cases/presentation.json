@@ -1,0 +1,287 @@
+{
+  "cases": [
+    {
+      "id": "text-rfc5545-example",
+      "fn": "render_value",
+      "value": { "type": "text", "value": "Project XYZ Final Review\nConference Room - 3B\nCome Prepared." }
+    },
+    {
+      "id": "text-plain",
+      "fn": "render_value",
+      "value": { "type": "text", "value": "Quarterly Planning" }
+    },
+    {
+      "id": "text-backslash",
+      "fn": "render_value",
+      "value": { "type": "text", "value": "path\\to\\file" }
+    },
+    {
+      "id": "text-quotes-and-colon",
+      "fn": "render_value",
+      "value": { "type": "text", "value": "Topic: \"Q4\" review" }
+    },
+    {
+      "id": "text-comma-semicolon",
+      "fn": "render_value",
+      "value": { "type": "text", "value": "one, two; three" }
+    },
+    {
+      "id": "text-crlf-and-controls",
+      "fn": "render_value",
+      "value": { "type": "text", "value": "Line 1\r\nLine 2\u0000\u0001\u0007\u0008\t\u000b\u000c\u000e\u001f\u007fEnd" }
+    },
+    {
+      "id": "text-literal-backslash-n",
+      "fn": "render_value",
+      "value": { "type": "text", "value": "Literal \\n sequence and double \\\\n sequence" }
+    },
+    {
+      "id": "boolean-true",
+      "fn": "render_value",
+      "value": { "type": "boolean", "value": true }
+    },
+    {
+      "id": "boolean-false",
+      "fn": "render_value",
+      "value": { "type": "boolean", "value": false }
+    },
+    {
+      "id": "integer-positive",
+      "fn": "render_value",
+      "value": { "type": "integer", "value": 123 }
+    },
+    {
+      "id": "integer-zero",
+      "fn": "render_value",
+      "value": { "type": "integer", "value": 0 }
+    },
+    {
+      "id": "integer-negative",
+      "fn": "render_value",
+      "value": { "type": "integer", "value": -42 }
+    },
+    {
+      "id": "duration-30-days",
+      "fn": "render_value",
+      "value": { "type": "duration", "interval": { "iso": "P30D" } }
+    },
+    {
+      "id": "duration-negative-30-days",
+      "fn": "render_value",
+      "value": { "type": "duration", "interval": { "date_string": "-30 days" } }
+    },
+    {
+      "id": "duration-time-hms",
+      "fn": "render_value",
+      "value": { "type": "duration", "interval": { "iso": "PT10H20M30S" } }
+    },
+    {
+      "id": "duration-negative-15-minutes",
+      "fn": "render_value",
+      "value": { "type": "duration", "interval": { "date_string": "-15 minutes" } }
+    },
+    {
+      "id": "duration-1-week",
+      "fn": "render_value",
+      "value": { "type": "duration", "interval": { "iso": "P1W" } }
+    },
+    {
+      "id": "duration-zero",
+      "fn": "render_value",
+      "value": { "type": "duration", "interval": { "iso": "PT0M" } }
+    },
+    {
+      "id": "date-basic",
+      "fn": "render_value",
+      "value": { "type": "date", "date": "2030-12-24" }
+    },
+    {
+      "id": "datetime-floating",
+      "fn": "render_value",
+      "value": {
+        "type": "datetime",
+        "point_in_time": { "kind": "datetime", "datetime": "2026-06-15 09:30:00", "timezone": "Europe/Berlin", "apply_timezone": false }
+      }
+    },
+    {
+      "id": "datetime-utc",
+      "fn": "render_value",
+      "value": {
+        "type": "datetime",
+        "point_in_time": { "kind": "datetime", "datetime": "2026-06-15 09:30:00", "timezone": "UTC", "apply_timezone": true }
+      }
+    },
+    {
+      "id": "datetime-zoned-local",
+      "fn": "render_value",
+      "value": {
+        "type": "datetime",
+        "point_in_time": { "kind": "datetime", "datetime": "2026-06-15 09:30:00", "timezone": "Europe/Berlin", "apply_timezone": true }
+      }
+    },
+    {
+      "id": "timestamp-converts-to-utc",
+      "fn": "render_value",
+      "value": {
+        "type": "datetime",
+        "point_in_time": { "kind": "timestamp", "datetime": "2026-06-15 11:30:00", "timezone": "Europe/Berlin" }
+      }
+    },
+    {
+      "id": "datetime-property-tzid",
+      "fn": "render_datetime_property",
+      "property_name": "DTSTART",
+      "point_in_time": { "kind": "datetime", "datetime": "2026-01-22 11:12:13", "timezone": "Europe/Berlin", "apply_timezone": true }
+    },
+    {
+      "id": "datetime-property-utc-omits-tzid",
+      "fn": "render_datetime_property",
+      "property_name": "DTSTART",
+      "point_in_time": { "kind": "datetime", "datetime": "2026-12-25 23:29:00", "timezone": "UTC", "apply_timezone": true }
+    },
+    {
+      "id": "datetime-property-floating",
+      "fn": "render_datetime_property",
+      "property_name": "DTSTART",
+      "point_in_time": { "kind": "datetime", "datetime": "2026-05-01 08:00:00", "timezone": "Europe/Berlin", "apply_timezone": false }
+    },
+    {
+      "id": "geo-standard",
+      "fn": "render_value",
+      "value": { "type": "geo", "latitude": 51.333333333333, "longitude": 7.05 }
+    },
+    {
+      "id": "geo-negative",
+      "fn": "render_value",
+      "value": { "type": "geo", "latitude": -33.86882, "longitude": -151.209295 }
+    },
+    {
+      "id": "apple-geo-standard",
+      "fn": "render_value",
+      "value": { "type": "apple_geo", "latitude": 51.333333333333, "longitude": 7.05 }
+    },
+    {
+      "id": "binary-base64",
+      "fn": "render_value",
+      "value": { "type": "binary", "bytes_base64": "SGVsbG8gV29ybGQh" }
+    },
+    {
+      "id": "uri-plain",
+      "fn": "render_value",
+      "value": { "type": "uri", "uri": "https://example.org/calendarevent" }
+    },
+    {
+      "id": "quoted-uri",
+      "fn": "render_value",
+      "value": { "type": "quoted_uri", "uri": "mailto:alice@example.com" }
+    },
+    {
+      "id": "list-empty",
+      "fn": "render_value",
+      "value": { "type": "list", "values": [] }
+    },
+    {
+      "id": "list-escaped",
+      "fn": "render_value",
+      "value": {
+        "type": "list",
+        "values": [
+          { "type": "text", "value": "Alpha" },
+          { "type": "text", "value": "Beta,Gamma" },
+          { "type": "text", "value": "semi;colon:" }
+        ]
+      }
+    },
+    {
+      "id": "utc-offset-zero",
+      "fn": "render_value",
+      "value": { "type": "utc_offset", "seconds": 0 }
+    },
+    {
+      "id": "utc-offset-positive",
+      "fn": "render_value",
+      "value": { "type": "utc_offset", "seconds": 4800 }
+    },
+    {
+      "id": "utc-offset-negative",
+      "fn": "render_value",
+      "value": { "type": "utc_offset", "seconds": -12600 }
+    },
+    {
+      "id": "parameter-simple",
+      "fn": "render_parameter",
+      "parameter": { "name": "test", "value": { "type": "text", "value": "lorem ipsum" } }
+    },
+    {
+      "id": "parameter-colon-php-reference",
+      "fn": "render_parameter",
+      "parameter": { "name": "CN", "value": { "type": "text", "value": "Team: Core" } }
+    },
+    {
+      "id": "property-simple",
+      "fn": "render_property",
+      "property": { "name": "summary", "value": { "type": "text", "value": "Standup" }, "parameters": [] }
+    },
+    {
+      "id": "property-multiple-params",
+      "fn": "render_property",
+      "property": {
+        "name": "lorem",
+        "value": { "type": "text", "value": "Ipsum" },
+        "parameters": [
+          { "name": "test", "value": { "type": "text", "value": "value" } },
+          { "name": "test2", "value": { "type": "text", "value": "value2" } }
+        ]
+      }
+    },
+    {
+      "id": "component-empty",
+      "fn": "render_component",
+      "component": { "name": "VEVENT", "properties": [], "components": [] }
+    },
+    {
+      "id": "component-with-property",
+      "fn": "render_component",
+      "component": {
+        "name": "VEVENT",
+        "properties": [
+          { "name": "TEST", "value": { "type": "text", "value": "value" }, "parameters": [] }
+        ],
+        "extra_properties": [
+          { "name": "X-CUSTOM", "value": { "type": "text", "value": "value2" }, "parameters": [] }
+        ],
+        "components": []
+      }
+    },
+    {
+      "id": "content-line-short",
+      "fn": "render_content_line",
+      "line": "BEGIN:VEVENT"
+    },
+    {
+      "id": "content-line-exact-75",
+      "fn": "render_content_line",
+      "line": "SUMMARY:1234567890123456789012345678901234567890123456789012345678901234567"
+    },
+    {
+      "id": "content-line-fold-ascii",
+      "fn": "render_content_line",
+      "line": "SOMEPROPERTY:somesuperduperlongvaluethatneedstoobefoldedbecauseitistoolongtobedisplayedinasingleline"
+    },
+    {
+      "id": "content-line-fold-utf8-2byte-boundary",
+      "fn": "render_content_line",
+      "line": "SUMMARY:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaéXYZ"
+    },
+    {
+      "id": "content-line-fold-utf8-4byte-boundary",
+      "fn": "render_content_line",
+      "line": "SUMMARY:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀XYZ"
+    },
+    {
+      "id": "content-line-fold-utf8-multi-lines",
+      "fn": "render_content_line",
+      "line": "DESCRIPTION:😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀"
+    }
+  ]
+}

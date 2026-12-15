@@ -1,0 +1,87 @@
+{
+  "cases": [
+    {
+      "id": "alarm-audio-absolute-utc",
+      "fn": "render_alarm",
+      "alarm": {
+        "action": { "type": "audio" },
+        "trigger": {
+          "type": "absolute",
+          "timestamp": { "kind": "timestamp", "datetime": "2026-09-30 00:00:00", "timezone": "UTC" }
+        }
+      }
+    },
+    {
+      "id": "alarm-display-relative-start",
+      "fn": "render_alarm",
+      "alarm": {
+        "action": { "type": "display", "description": "Reminder: meeting starts in 15 minutes!" },
+        "trigger": {
+          "type": "relative",
+          "interval": { "date_string": "-15 minutes" },
+          "related": "start"
+        }
+      }
+    },
+    {
+      "id": "alarm-display-relative-end",
+      "fn": "render_alarm",
+      "alarm": {
+        "action": { "type": "display", "description": "Wrap up in 5 minutes" },
+        "trigger": {
+          "type": "relative",
+          "interval": { "date_string": "-5 minutes" },
+          "related": "end"
+        }
+      }
+    },
+    {
+      "id": "alarm-email-absolute",
+      "fn": "render_alarm",
+      "alarm": {
+        "action": {
+          "type": "email",
+          "summary": "Review; Agenda, Notes",
+          "description": "Line 1\nLine 2"
+        },
+        "trigger": {
+          "type": "absolute",
+          "timestamp": { "kind": "timestamp", "datetime": "2026-09-30 08:30:00", "timezone": "Europe/Berlin" }
+        }
+      }
+    },
+    {
+      "id": "alarm-repeat",
+      "fn": "render_alarm",
+      "alarm": {
+        "action": { "type": "audio" },
+        "trigger": {
+          "type": "relative",
+          "interval": { "iso": "P1D" },
+          "related": "start"
+        },
+        "repeat": {
+          "count": 3,
+          "interval": { "iso": "PT15M" }
+        }
+      }
+    },
+    {
+      "id": "alarm-without-repeat",
+      "fn": "render_alarm",
+      "alarm": {
+        "action": { "type": "audio" },
+        "trigger": {
+          "type": "relative",
+          "interval": { "iso": "PT10M" },
+          "related": "start"
+        },
+        "repeat": {
+          "count": 2,
+          "interval": { "iso": "PT5M" },
+          "then_clear": true
+        }
+      }
+    }
+  ]
+}

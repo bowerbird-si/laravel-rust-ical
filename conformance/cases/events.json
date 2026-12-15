@@ -1,0 +1,330 @@
+{
+  "cases": [
+    {
+      "id": "event-minimal",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-minimal-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" }
+      }
+    },
+    {
+      "id": "event-last-modified",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-mod-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "last_modified": { "datetime": "2026-01-09 10:11:22", "timezone": "UTC" }
+      }
+    },
+    {
+      "id": "event-summary-description-html-url",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-text-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "summary": "Release Review; Team A, Q1",
+        "description": "Agenda:\n1. Status\n2. Risks",
+        "html_description": "<p>Agenda: <strong>Status</strong></p>",
+        "url": "https://example.org/events/release-review"
+      }
+    },
+    {
+      "id": "event-unset-optional-fields",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-unset-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "summary": "Temporary",
+        "unset_summary": true,
+        "description": "Temporary",
+        "unset_description": true,
+        "html_description": "<p>Temporary</p>",
+        "unset_html_description": true,
+        "url": "https://example.org/temp",
+        "unset_url": true,
+        "status": "CONFIRMED",
+        "unset_status": true,
+        "ms_busy_status": "BUSY",
+        "unset_ms_busy_status": true
+      }
+    },
+    {
+      "id": "event-single-day",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-single-day-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "occurrence": { "type": "single_day", "date": "2030-12-24" }
+      }
+    },
+    {
+      "id": "event-multi-day-year-rollover",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-multi-day-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "occurrence": { "type": "multi_day", "first_day": "2030-12-30", "last_day": "2030-12-31" }
+      }
+    },
+    {
+      "id": "event-timespan-floating",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-span-float-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "occurrence": {
+          "type": "time_span",
+          "begin": { "kind": "datetime", "datetime": "2030-12-24 12:15:00", "timezone": "UTC", "apply_timezone": false },
+          "end": { "kind": "datetime", "datetime": "2030-12-24 13:45:00", "timezone": "UTC", "apply_timezone": false }
+        }
+      }
+    },
+    {
+      "id": "event-timespan-utc-and-tzid",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-span-tz-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "occurrence": {
+          "type": "time_span",
+          "begin": { "kind": "datetime", "datetime": "2026-06-15 10:00:00", "timezone": "Europe/Berlin", "apply_timezone": true },
+          "end": { "kind": "datetime", "datetime": "2026-06-15 11:30:00", "timezone": "UTC", "apply_timezone": true }
+        }
+      }
+    },
+    {
+      "id": "event-location-plain",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-loc-plain-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "location": { "location": "Conference Room 3B" }
+      }
+    },
+    {
+      "id": "event-location-geo",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-loc-geo-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "location": {
+          "location": "100 Main Plaza",
+          "title": "Example Hall",
+          "geo": { "latitude": 51.333333333333, "longitude": 7.05 }
+        }
+      }
+    },
+    {
+      "id": "event-organizer-basic",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-org-basic-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "organizer": {
+          "email": "organizer@example.com",
+          "display_name": "Jane Van Placeholder"
+        }
+      }
+    },
+    {
+      "id": "event-organizer-with-dir-and-sentby-php-reference",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-org-full-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "organizer": {
+          "email": "organizer@example.com",
+          "display_name": "Jane Van Placeholder",
+          "dir": "example://directory-entry",
+          "sent_by": "delegate@example.com"
+        }
+      }
+    },
+    {
+      "id": "event-attendees-minimal-and-multiple",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-att-multi-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "attendees": [
+          { "email": "alice@example.com" },
+          { "email": "bob@example.net" }
+        ]
+      }
+    },
+    {
+      "id": "event-attendees-cutypes",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-att-cutype-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "attendees": [
+          { "email": "u1@example.com", "cutype": "INDIVIDUAL" },
+          { "email": "u2@example.com", "cutype": "GROUP" },
+          { "email": "u3@example.com", "cutype": "RESOURCE" },
+          { "email": "u4@example.com", "cutype": "ROOM" },
+          { "email": "u5@example.com", "cutype": "UNKNOWN" }
+        ]
+      }
+    },
+    {
+      "id": "event-attendees-roles-and-partstats",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-att-role-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "attendees": [
+          { "email": "r1@example.com", "role": "CHAIR", "partstat": "ACCEPTED" },
+          { "email": "r2@example.com", "role": "REQ-PARTICIPANT", "partstat": "NEEDS-ACTION" },
+          { "email": "r3@example.com", "role": "OPT-PARTICIPANT", "partstat": "TENTATIVE" },
+          { "email": "r4@example.com", "role": "NON-PARTICIPANT", "partstat": "DECLINED" },
+          { "email": "r5@example.com", "partstat": "DELEGATED" },
+          { "email": "r6@example.com", "partstat": "COMPLETED" },
+          { "email": "r7@example.com", "partstat": "IN-PROCESS" }
+        ]
+      }
+    },
+    {
+      "id": "event-attendee-all-params",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-att-all-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "attendees": [
+          {
+            "email": "alice@example.com",
+            "cutype": "INDIVIDUAL",
+            "members": ["team@example.com", "eng@example.net"],
+            "role": "REQ-PARTICIPANT",
+            "partstat": "NEEDS-ACTION",
+            "rsvp": true,
+            "delegated_to": ["bob@example.com", "carol@example.com"],
+            "delegated_from": ["dave@example.com"],
+            "sent_by": ["assistant@example.com"],
+            "display_name": "Alice Example",
+            "dir": "ldap://example.com:6666/o=Example%20Org,c=US???(cn=Alice%20Example)",
+            "language": "en-US"
+          }
+        ]
+      }
+    },
+    {
+      "id": "event-attendee-rsvp-false-php-reference",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-att-rsvp-false-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "attendees": [
+          { "email": "alice@example.com", "rsvp": false }
+        ]
+      }
+    },
+    {
+      "id": "event-categories",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-cat-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "categories": ["Engineering", "Planning, Q2", "Ops;Infra"]
+      }
+    },
+    {
+      "id": "event-status-cancelled",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-status-c",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "status": "CANCELLED"
+      }
+    },
+    {
+      "id": "event-status-confirmed",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-status-f",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "status": "CONFIRMED"
+      }
+    },
+    {
+      "id": "event-status-tentative",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-status-t",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "status": "TENTATIVE"
+      }
+    },
+    {
+      "id": "event-ms-busy-free",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-ms-free",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "ms_busy_status": "FREE"
+      }
+    },
+    {
+      "id": "event-ms-busy-busy",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-ms-busy",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "ms_busy_status": "BUSY"
+      }
+    },
+    {
+      "id": "event-ms-busy-tentative",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-ms-tentative",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "ms_busy_status": "TENTATIVE"
+      }
+    },
+    {
+      "id": "event-ms-busy-oof",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-ms-oof",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "ms_busy_status": "OOF"
+      }
+    },
+    {
+      "id": "event-attachments-uri-and-binary",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-attach-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "attachments": [
+          { "type": "uri", "uri": "https://example.com/document.txt", "mime_type": "text/plain" },
+          { "type": "uri", "uri": "https://example.com/notes.pdf" },
+          { "type": "binary", "bytes_base64": "SGVsbG8gV29ybGQh", "mime_type": "text/plain" },
+          { "type": "binary", "bytes_base64": "AQIDBA==" }
+        ]
+      }
+    },
+    {
+      "id": "event-with-alarms",
+      "fn": "render_event",
+      "event": {
+        "uid": "event-alarms-1",
+        "touched_at": { "datetime": "2026-01-10 11:22:33", "timezone": "UTC" },
+        "summary": "Sync",
+        "alarms": [
+          {
+            "action": { "type": "display", "description": "Starts soon" },
+            "trigger": { "type": "relative", "interval": { "date_string": "-15 minutes" }, "related": "start" }
+          },
+          {
+            "action": { "type": "audio" },
+            "trigger": { "type": "relative", "interval": { "date_string": "-5 minutes" }, "related": "end" },
+            "repeat": { "count": 2, "interval": { "iso": "PT5M" } }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "cases": [
+    {
+      "id": "email-valid",
+      "fn": "validate_email",
+      "email": "alice@example.com"
+    },
+    {
+      "id": "email-valid-plus-subdomain",
+      "fn": "validate_email",
+      "email": "jane.placeholder+cal@events.example.org"
+    },
+    {
+      "id": "email-invalid-double-at",
+      "fn": "validate_email",
+      "email": "example@example@example.com"
+    },
+    {
+      "id": "email-invalid-missing-domain",
+      "fn": "validate_email",
+      "email": "alice@"
+    },
+    {
+      "id": "email-invalid-crlf",
+      "fn": "validate_email",
+      "email": "alice@example.com\r\nSUMMARY:Injected"
+    },
+    {
+      "id": "uri-valid-https",
+      "fn": "validate_uri",
+      "uri": "https://example.org/events/2026"
+    },
+    {
+      "id": "uri-valid-custom-scheme",
+      "fn": "validate_uri",
+      "uri": "example://directory-entry"
+    },
+    {
+      "id": "uri-valid-ldap",
+      "fn": "validate_uri",
+      "uri": "ldap://example.com:6666/o=Example%20Org,c=US???(cn=Jane%20Placeholder)"
+    },
+    {
+      "id": "uri-valid-mailto",
+      "fn": "validate_uri",
+      "uri": "mailto:alice@example.com"
+    },
+    {
+      "id": "uri-invalid-plain-text",
+      "fn": "validate_uri",
+      "uri": "not-a-valid-uri"
+    },
+    {
+      "id": "uri-invalid-crlf",
+      "fn": "validate_uri",
+      "uri": "https://example.com/a\r\nSUMMARY:Injected"
+    },
+    {
+      "id": "geo-valid-bounds",
+      "fn": "validate_geo",
+      "latitude": 90.0,
+      "longitude": -180.0
+    },
+    {
+      "id": "geo-invalid-lat-low",
+      "fn": "validate_geo",
+      "latitude": -91.0,
+      "longitude": 0.0
+    },
+    {
+      "id": "geo-invalid-lat-high",
+      "fn": "validate_geo",
+      "latitude": 91.0,
+      "longitude": 0.0
+    },
+    {
+      "id": "geo-invalid-lon-low",
+      "fn": "validate_geo",
+      "latitude": 0.0,
+      "longitude": -181.0
+    },
+    {
+      "id": "geo-invalid-lon-high",
+      "fn": "validate_geo",
+      "latitude": 0.0,
+      "longitude": 181.0
+    },
+    {
+      "id": "date-add-days",
+      "fn": "date_add",
+      "date": "2028-02-28",
+      "interval": { "iso": "P2D" }
+    },
+    {
+      "id": "date-add-rejects-time",
+      "fn": "date_add",
+      "date": "2028-02-28",
+      "interval": { "iso": "PT1H" }
+    }
+  ]
+}

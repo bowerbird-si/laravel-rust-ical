@@ -1,0 +1,108 @@
+{
+  "cases": [
+    {
+      "id": "calendar-minimal",
+      "fn": "render_calendar",
+      "calendar": {}
+    },
+    {
+      "id": "calendar-metadata-and-ttl",
+      "fn": "render_calendar",
+      "calendar": {
+        "prodid": "-//example/ical//2.0/EN",
+        "cal_name": "Team Calendar",
+        "cal_description": "Shared team schedule; Europe & US",
+        "published_ttl": { "iso": "P1D" }
+      }
+    },
+    {
+      "id": "calendar-events-generator",
+      "fn": "render_calendar",
+      "calendar": {
+        "use_generator": true,
+        "events": [
+          {
+            "uid": "gen-0",
+            "touched_at": { "datetime": "2026-01-01 15:00:00", "timezone": "UTC" },
+            "summary": "Day 0",
+            "occurrence": { "type": "single_day", "date": "2026-01-01" },
+            "ms_busy_status": "BUSY"
+          },
+          {
+            "uid": "gen-1",
+            "touched_at": { "datetime": "2026-01-01 15:00:00", "timezone": "UTC" },
+            "summary": "Day 1",
+            "occurrence": { "type": "single_day", "date": "2026-01-02" },
+            "ms_busy_status": "BUSY"
+          }
+        ]
+      }
+    },
+    {
+      "id": "calendar-full-with-timezone",
+      "fn": "render_calendar",
+      "calendar": {
+        "prodid": "-//example.org/events//1.0/EN",
+        "cal_name": "Engineering Syncs",
+        "cal_description": "Weekly architecture reviews",
+        "published_ttl": { "iso": "PT1H" },
+        "events": [
+          {
+            "uid": "full-event-1",
+            "touched_at": { "datetime": "2026-03-01 09:00:00", "timezone": "UTC" },
+            "last_modified": { "datetime": "2026-03-02 10:00:00", "timezone": "UTC" },
+            "summary": "Architecture Review",
+            "description": "Agenda:\n- RFC 5545 validation\n- Timezone transitions",
+            "html_description": "<p>Agenda: RFC 5545 validation</p>",
+            "url": "https://example.org/reviews/42",
+            "occurrence": {
+              "type": "time_span",
+              "begin": { "kind": "datetime", "datetime": "2026-06-15 14:00:00", "timezone": "Europe/Berlin", "apply_timezone": true },
+              "end": { "kind": "datetime", "datetime": "2026-06-15 15:00:00", "timezone": "Europe/Berlin", "apply_timezone": true }
+            },
+            "location": {
+              "location": "100 Main Plaza",
+              "title": "Example HQ",
+              "geo": { "latitude": 52.520008, "longitude": 13.404954 }
+            },
+            "organizer": {
+              "email": "jane@example.com",
+              "display_name": "Jane Van Placeholder"
+            },
+            "attendees": [
+              {
+                "email": "alice@example.com",
+                "cutype": "INDIVIDUAL",
+                "role": "REQ-PARTICIPANT",
+                "partstat": "ACCEPTED",
+                "rsvp": true,
+                "display_name": "Alice Example",
+                "language": "en-US"
+              }
+            ],
+            "categories": ["Architecture", "RFC5545"],
+            "status": "CONFIRMED",
+            "ms_busy_status": "BUSY",
+            "attachments": [
+              { "type": "uri", "uri": "https://example.org/slides.pdf", "mime_type": "application/pdf" }
+            ],
+            "alarms": [
+              {
+                "action": { "type": "display", "description": "Architecture Review in 10 minutes" },
+                "trigger": { "type": "relative", "interval": { "date_string": "-10 minutes" }, "related": "start" }
+              }
+            ]
+          }
+        ],
+        "timezones": [
+          {
+            "mode": "iana",
+            "tzid": "Europe/Berlin",
+            "begin": { "datetime": "2026-01-01 00:00:00", "timezone": "Europe/Berlin" },
+            "end": { "datetime": "2027-01-01 00:00:00", "timezone": "Europe/Berlin" }
+          }
+        ]
+      }
+    }
+  ]
+}

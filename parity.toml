@@ -16,6 +16,7 @@ php = "8.5"
 
 [environment.packages]
 "eluceo/ical" = "2.18.0"
+"symfony/deprecation-contracts" = "v3.8.1"
 
 [regenerate]
 setup = "install-php-extensions @composer >/dev/null"
@@ -23,19 +24,730 @@ command = "conformance/generate.sh"
 outputs = ["conformance/fixtures"]
 
 [fixtures]
-count = 0
+count = 109
 source = "self"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-15
 
-# One row per upstream ability, all `planned` at first. Mark at least one row core = true.
-# A covered ability names specific tests or cases, for example:
-# tests = ["tests/limit.rs::multibyte_ellipsis", "conformance/cases/str.json#limit-multibyte"]
-# See the php-parity skill.
 [[ability]]
-id = "example"
-upstream = "Replace with the first ability of eluceo/ical"
-status = "planned"
+id = "calendar-defaults"
+upstream = "Calendar default product identifier, version and Gregorian scale"
+status = "covered"
 core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::calendars_match_php",
+    "conformance/cases/calendars.json#calendar-minimal",
+]
+
+[[ability]]
+id = "calendar-product-identifier"
+upstream = "Calendar::setProductIdentifier"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::calendars_match_php",
+    "conformance/cases/calendars.json#calendar-metadata-and-ttl",
+]
+
+[[ability]]
+id = "calendar-display-name"
+upstream = "Calendar::setCalName"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::calendars_match_php",
+    "conformance/cases/calendars.json#calendar-metadata-and-ttl",
+]
+
+[[ability]]
+id = "calendar-display-description"
+upstream = "Calendar::setCalDescription"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::calendars_match_php",
+    "conformance/cases/calendars.json#calendar-metadata-and-ttl",
+]
+
+[[ability]]
+id = "calendar-published-ttl"
+upstream = "Calendar::setPublishedTTL"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::calendars_match_php",
+    "conformance/cases/calendars.json#calendar-metadata-and-ttl",
+]
+
+[[ability]]
+id = "calendar-events"
+upstream = "Calendar::addEvent and EventsArray preserve event order"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::calendars_match_php",
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::event_replacement_builders_and_explicit_stamp",
+    "conformance/cases/calendars.json#calendar-full-with-timezone",
+]
+
+[[ability]]
+id = "calendar-event-generator"
+upstream = "EventsGenerator supplies events to CalendarFactory in iterator order"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::calendars_match_php",
+    "conformance/cases/calendars.json#calendar-events-generator",
+]
+
+[[ability]]
+id = "calendar-timezones"
+upstream = "Calendar::addTimeZone and CalendarFactory render events before timezones"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::calendars_match_php",
+    "conformance/cases/calendars.json#calendar-full-with-timezone",
+]
+
+[[ability]]
+id = "event-identity"
+upstream = "Event constructor, explicit UniqueIdentifier and touch timestamp"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::generates_unique_ids_and_default_event_timestamps",
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::event_replacement_builders_and_explicit_stamp",
+    "conformance/cases/events.json#event-minimal",
+]
+
+[[ability]]
+id = "event-last-modified"
+upstream = "Event::setLastModified"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-last-modified",
+]
+
+[[ability]]
+id = "event-summary"
+upstream = "Event::setSummary and Event::unsetSummary"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-summary-description-html-url",
+    "conformance/cases/events.json#event-unset-optional-fields",
+]
+
+[[ability]]
+id = "event-description"
+upstream = "Event::setDescription and Event::unsetDescription"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-summary-description-html-url",
+    "conformance/cases/events.json#event-unset-optional-fields",
+]
+
+[[ability]]
+id = "event-html-description"
+upstream = "Event HTML with X-ALT-DESC and FMTTYPE, and clearing it"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-summary-description-html-url",
+    "conformance/cases/events.json#event-unset-optional-fields",
+]
+
+[[ability]]
+id = "event-url"
+upstream = "Event::setUrl and Event::unsetUrl"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-summary-description-html-url",
+    "conformance/cases/events.json#event-unset-optional-fields",
+]
+
+[[ability]]
+id = "event-single-day"
+upstream = "SingleDay and EventFactory all-day start"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-single-day",
+]
+
+[[ability]]
+id = "event-multi-day"
+upstream = "MultiDay and EventFactory exclusive end from the inclusive last day"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-multi-day-year-rollover",
+]
+
+[[ability]]
+id = "event-time-span"
+upstream = "TimeSpan and EventFactory start and end times"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-timespan-floating",
+    "conformance/cases/events.json#event-timespan-utc-and-tzid",
+]
+
+[[ability]]
+id = "location-address"
+upstream = "Location display text and clearing the event location"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::event_replacement_builders_and_explicit_stamp",
+    "conformance/cases/events.json#event-location-plain",
+]
+
+[[ability]]
+id = "location-geography"
+upstream = "Location::withGeographicPosition and Apple structured location with title"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-location-geo",
+]
+
+[[ability]]
+id = "organizer-basic"
+upstream = "Organizer address and display name, and removing the organizer"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::event_replacement_builders_and_explicit_stamp",
+    "conformance/cases/events.json#event-organizer-basic",
+]
+
+[[ability]]
+id = "organizer-directory-and-sender"
+upstream = "Organizer directory reference and sender delegation parameter serialization"
+status = "diverged"
+reason = "Organizer DIR and SENT-BY URI parameters are enclosed in double quotes, as specified by RFC 5545."
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::organizer_quotes_directory_and_sender_uris",
+    "conformance/cases/events.json#event-organizer-with-dir-and-sentby-php-reference",
+]
+
+[[ability]]
+id = "event-attendees"
+upstream = "Event::addAttendee and Event::setAttendees"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::event_replacement_builders_and_explicit_stamp",
+    "conformance/cases/events.json#event-attendees-minimal-and-multiple",
+]
+
+[[ability]]
+id = "attendee-user-types"
+upstream = "Attendee calendar user types including unknown"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-attendees-cutypes",
+]
+
+[[ability]]
+id = "attendee-role"
+upstream = "Attendee roles for required, optional and non-participating guests and the chair"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-attendees-roles-and-partstats",
+]
+
+[[ability]]
+id = "attendee-participation"
+upstream = "Attendee participation status enumeration and serialization"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-attendees-roles-and-partstats",
+]
+
+[[ability]]
+id = "attendee-members"
+upstream = "Attendee::addMember and quoted member addresses"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-attendee-all-params",
+]
+
+[[ability]]
+id = "attendee-delegation"
+upstream = "Attendee::addDelegatedTo, addDelegatedFrom and addSentBy"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-attendee-all-params",
+]
+
+[[ability]]
+id = "attendee-display-directory-language"
+upstream = "Attendee display name, directory entry and language"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-attendee-all-params",
+]
+
+[[ability]]
+id = "attendee-rsvp"
+upstream = "Attendee::setResponseNeededFromAttendee and RSVP serialization"
+status = "diverged"
+reason = "Attendee RSVP is emitted as TRUE when requested. An explicit false value omits the parameter, whose default is FALSE under RFC 5545."
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::attendee_omits_false_rsvp",
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-attendee-rsvp-false-php-reference",
+    "conformance/cases/events.json#event-attendee-all-params",
+]
+
+[[ability]]
+id = "event-categories"
+upstream = "Event::addCategory and Event::setCategories with escaped category lists"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::event_replacement_builders_and_explicit_stamp",
+    "conformance/cases/events.json#event-categories",
+]
+
+[[ability]]
+id = "event-status"
+upstream = "Event status enumeration and clearing the status"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-status-cancelled",
+    "conformance/cases/events.json#event-status-confirmed",
+    "conformance/cases/events.json#event-status-tentative",
+    "conformance/cases/events.json#event-unset-optional-fields",
+]
+
+[[ability]]
+id = "event-busy-status"
+upstream = "Microsoft busy and intended statuses and clearing both fields"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-ms-busy-free",
+    "conformance/cases/events.json#event-ms-busy-busy",
+    "conformance/cases/events.json#event-ms-busy-tentative",
+    "conformance/cases/events.json#event-ms-busy-oof",
+    "conformance/cases/events.json#event-unset-optional-fields",
+]
+
+[[ability]]
+id = "event-attachment-uri"
+upstream = "Attachment with a URI and optional media type"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-attachments-uri-and-binary",
+]
+
+[[ability]]
+id = "event-attachment-binary"
+upstream = "Attachment with BinaryContent, BASE64 encoding and optional media type"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-attachments-uri-and-binary",
+]
+
+[[ability]]
+id = "event-alarms"
+upstream = "Event::addAlarm and ordered VALARM children"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "conformance/cases/events.json#event-with-alarms",
+]
+
+[[ability]]
+id = "alarm-audio"
+upstream = "AlarmFactory with AudioAction"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::alarms_match_php",
+    "conformance/cases/alarms.json#alarm-audio-absolute-utc",
+]
+
+[[ability]]
+id = "alarm-display"
+upstream = "AlarmFactory with DisplayAction and description"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::alarms_match_php",
+    "conformance/cases/alarms.json#alarm-display-relative-start",
+]
+
+[[ability]]
+id = "alarm-email"
+upstream = "AlarmFactory with EmailAction, subject and body"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::alarms_match_php",
+    "conformance/cases/alarms.json#alarm-email-absolute",
+]
+
+[[ability]]
+id = "alarm-relative-trigger"
+upstream = "RelativeTrigger related to the start or end of the occurrence"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::alarms_match_php",
+    "conformance/cases/alarms.json#alarm-display-relative-start",
+    "conformance/cases/alarms.json#alarm-display-relative-end",
+]
+
+[[ability]]
+id = "alarm-absolute-trigger"
+upstream = "AbsoluteDateTimeTrigger rendered in UTC"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::alarms_match_php",
+    "conformance/cases/alarms.json#alarm-audio-absolute-utc",
+    "conformance/cases/alarms.json#alarm-email-absolute",
+]
+
+[[ability]]
+id = "alarm-repeat"
+upstream = "Alarm::withRepeat and Alarm::withoutRepeat"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::alarms_match_php",
+    "conformance/cases/alarms.json#alarm-repeat",
+    "conformance/cases/alarms.json#alarm-without-repeat",
+]
+
+[[ability]]
+id = "timezone-manual"
+upstream = "TimeZone and TimeZoneTransition with manual STANDARD and DAYLIGHT observances"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::timezones_match_php",
+    "conformance/cases/timezones.json#timezone-manual-transitions",
+]
+
+[[ability]]
+id = "timezone-iana"
+upstream = "TimeZone::createFromPhpDateTimeZone with local start times and previous and current offsets"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::timezones_match_php",
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::timezone_range_uses_previous_offset_at_a_boundary",
+    "conformance/cases/timezones.json#timezone-iana-europe-berlin-2020",
+    "conformance/cases/timezones.json#timezone-iana-america-new-york-2020",
+    "conformance/cases/timezones.json#timezone-iana-asia-kolkata-2020",
+    "conformance/cases/timezones.json#timezone-iana-australia-lord-howe-2020",
+]
+
+[[ability]]
+id = "uid-random"
+upstream = "UniqueIdentifier::createRandom returns a random lower-case hexadecimal identifier"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::events_match_php",
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::generates_unique_ids_and_default_event_timestamps",
+    "conformance/cases/events.json#event-minimal",
+]
+
+[[ability]]
+id = "email-address"
+upstream = "EmailAddress validation and mailto URI conversion"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::validation_matches_php",
+    "conformance/cases/validation.json#email-valid",
+    "conformance/cases/validation.json#email-valid-plus-subdomain",
+    "conformance/cases/validation.json#email-invalid-double-at",
+    "conformance/cases/validation.json#email-invalid-missing-domain",
+    "conformance/cases/validation.json#email-invalid-crlf",
+]
+
+[[ability]]
+id = "uri-validation"
+upstream = "Uri supports absolute schemes and rejects malformed URI input"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::validation_matches_php",
+    "conformance/cases/validation.json#uri-valid-https",
+    "conformance/cases/validation.json#uri-valid-custom-scheme",
+    "conformance/cases/validation.json#uri-valid-ldap",
+    "conformance/cases/validation.json#uri-valid-mailto",
+    "conformance/cases/validation.json#uri-invalid-plain-text",
+    "conformance/cases/validation.json#uri-invalid-crlf",
+]
+
+[[ability]]
+id = "geographic-position"
+upstream = "GeographicPosition enforces the latitude and longitude ranges"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::validation_matches_php",
+    "conformance/cases/validation.json#geo-valid-bounds",
+    "conformance/cases/validation.json#geo-invalid-lat-low",
+    "conformance/cases/validation.json#geo-invalid-lat-high",
+    "conformance/cases/validation.json#geo-invalid-lon-low",
+    "conformance/cases/validation.json#geo-invalid-lon-high",
+]
+
+[[ability]]
+id = "date-add"
+upstream = "Date::add supports day arithmetic and rejects intervals with clock units"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::validation_matches_php",
+    "conformance/cases/validation.json#date-add-days",
+    "conformance/cases/validation.json#date-add-rejects-time",
+]
+
+[[ability]]
+id = "text-value"
+upstream = "TextValue escaping of backslashes, delimiters, newlines and ASCII controls"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_values_match_php",
+    "conformance/cases/presentation.json#text-rfc5545-example",
+    "conformance/cases/presentation.json#text-plain",
+    "conformance/cases/presentation.json#text-backslash",
+    "conformance/cases/presentation.json#text-quotes-and-colon",
+    "conformance/cases/presentation.json#text-comma-semicolon",
+    "conformance/cases/presentation.json#text-crlf-and-controls",
+    "conformance/cases/presentation.json#text-literal-backslash-n",
+]
+
+[[ability]]
+id = "boolean-and-integer-values"
+upstream = "BooleanValue and IntegerValue scalar rendering"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_values_match_php",
+    "conformance/cases/presentation.json#boolean-true",
+    "conformance/cases/presentation.json#boolean-false",
+    "conformance/cases/presentation.json#integer-positive",
+    "conformance/cases/presentation.json#integer-zero",
+    "conformance/cases/presentation.json#integer-negative",
+]
+
+[[ability]]
+id = "duration-value"
+upstream = "DurationValue normalizes PHP intervals, including weeks, signed intervals and zero"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_values_match_php",
+    "conformance/cases/presentation.json#duration-30-days",
+    "conformance/cases/presentation.json#duration-negative-30-days",
+    "conformance/cases/presentation.json#duration-time-hms",
+    "conformance/cases/presentation.json#duration-negative-15-minutes",
+    "conformance/cases/presentation.json#duration-1-week",
+    "conformance/cases/presentation.json#duration-zero",
+]
+
+[[ability]]
+id = "date-value"
+upstream = "DateValue renders a compact calendar date"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_values_match_php",
+    "conformance/cases/presentation.json#date-basic",
+]
+
+[[ability]]
+id = "date-time-value"
+upstream = "DateTimeValue and Timestamp render floating, UTC and timezone-local points in time"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_values_match_php",
+    "conformance/cases/presentation.json#datetime-floating",
+    "conformance/cases/presentation.json#datetime-utc",
+    "conformance/cases/presentation.json#datetime-zoned-local",
+    "conformance/cases/presentation.json#timestamp-converts-to-utc",
+]
+
+[[ability]]
+id = "date-time-factory"
+upstream = "DateTimeFactory adds TZID only for a timezone-local point in time"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_content_matches_php",
+    "conformance/cases/presentation.json#datetime-property-tzid",
+    "conformance/cases/presentation.json#datetime-property-utc-omits-tzid",
+    "conformance/cases/presentation.json#datetime-property-floating",
+]
+
+[[ability]]
+id = "geo-values"
+upstream = "GeoValue and AppleLocationGeoValue render coordinates to six decimals"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_values_match_php",
+    "conformance/cases/presentation.json#geo-standard",
+    "conformance/cases/presentation.json#geo-negative",
+    "conformance/cases/presentation.json#apple-geo-standard",
+]
+
+[[ability]]
+id = "binary-value"
+upstream = "BinaryValue encodes the supplied bytes as Base64"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_values_match_php",
+    "conformance/cases/presentation.json#binary-base64",
+]
+
+[[ability]]
+id = "uri-values"
+upstream = "UriValue and QuotedUriValue emit URI and quoted URI strings"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_values_match_php",
+    "conformance/cases/presentation.json#uri-plain",
+    "conformance/cases/presentation.json#quoted-uri",
+]
+
+[[ability]]
+id = "list-value"
+upstream = "ListValue joins values without losing escaping for individual elements"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_values_match_php",
+    "conformance/cases/presentation.json#list-empty",
+    "conformance/cases/presentation.json#list-escaped",
+]
+
+[[ability]]
+id = "utc-offset-value"
+upstream = "UtcOffsetValue serializes positive, negative and zero offsets in hours and minutes"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_values_match_php",
+    "conformance/cases/presentation.json#utc-offset-zero",
+    "conformance/cases/presentation.json#utc-offset-positive",
+    "conformance/cases/presentation.json#utc-offset-negative",
+]
+
+[[ability]]
+id = "parameter-simple"
+upstream = "Parameter uppercases its name and renders NAME=value"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_content_matches_php",
+    "conformance/cases/presentation.json#parameter-simple",
+]
+
+[[ability]]
+id = "parameter-quoting"
+upstream = "Parameter serializes text containing delimiters"
+status = "diverged"
+reason = "Text parameters strip ASCII controls and double quotes. The serializer encloses values containing a colon, semicolon or comma in double quotes."
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_content_matches_php",
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::parameters_quote_delimiters_and_strip_controls_and_quotes",
+    "conformance/cases/presentation.json#parameter-colon-php-reference",
+]
+
+[[ability]]
+id = "property"
+upstream = "Property uppercases its name and includes parameters in order"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_content_matches_php",
+    "conformance/cases/presentation.json#property-simple",
+    "conformance/cases/presentation.json#property-multiple-params",
+]
+
+[[ability]]
+id = "component"
+upstream = "Component boundaries, content lines and immutable withProperty"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_content_matches_php",
+    "conformance/cases/presentation.json#component-empty",
+    "conformance/cases/presentation.json#component-with-property",
+]
+
+[[ability]]
+id = "content-line"
+upstream = "ContentLine folds CRLF lines at 75 octets without splitting UTF-8 characters"
+status = "covered"
+core = true
+tests = [
+    "crates/laravel-rust-ical-core/tests/conformance.rs::presentation_content_matches_php",
+    "crates/laravel-rust-ical-core/tests/security_and_rfc5545.rs::folds_utf8_at_physical_octet_limits_and_unfolds_losslessly",
+    "conformance/cases/presentation.json#content-line-short",
+    "conformance/cases/presentation.json#content-line-exact-75",
+    "conformance/cases/presentation.json#content-line-fold-ascii",
+    "conformance/cases/presentation.json#content-line-fold-utf8-2byte-boundary",
+    "conformance/cases/presentation.json#content-line-fold-utf8-4byte-boundary",
+    "conformance/cases/presentation.json#content-line-fold-utf8-multi-lines",
+]

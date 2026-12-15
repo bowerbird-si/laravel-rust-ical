@@ -1,0 +1,68 @@
+{
+  "cases": [
+    {
+      "id": "timezone-manual-transitions",
+      "fn": "render_timezone",
+      "timezone": {
+        "mode": "manual",
+        "tzid": "Europe/Example",
+        "transitions": [
+          {
+            "type": "STANDARD",
+            "from": { "datetime": "2021-01-01 00:00:00", "timezone": "UTC" },
+            "offset_from": 7200,
+            "offset_to": 3600,
+            "name": "EXST"
+          },
+          {
+            "type": "DAYLIGHT",
+            "from": { "datetime": "2021-03-28 03:00:00", "timezone": "UTC" },
+            "offset_from": 3600,
+            "offset_to": 7200,
+            "name": "EXDT"
+          }
+        ]
+      }
+    },
+    {
+      "id": "timezone-iana-europe-berlin-2020",
+      "fn": "render_timezone",
+      "timezone": {
+        "mode": "iana",
+        "tzid": "Europe/Berlin",
+        "begin": { "datetime": "2020-01-01 00:00:00", "timezone": "Europe/Berlin" },
+        "end": { "datetime": "2021-01-01 00:00:00", "timezone": "Europe/Berlin" }
+      }
+    },
+    {
+      "id": "timezone-iana-america-new-york-2020",
+      "fn": "render_timezone",
+      "timezone": {
+        "mode": "iana",
+        "tzid": "America/New_York",
+        "begin": { "datetime": "2020-01-01 00:00:00", "timezone": "America/New_York" },
+        "end": { "datetime": "2021-01-01 00:00:00", "timezone": "America/New_York" }
+      }
+    },
+    {
+      "id": "timezone-iana-asia-kolkata-2020",
+      "fn": "render_timezone",
+      "timezone": {
+        "mode": "iana",
+        "tzid": "Asia/Kolkata",
+        "begin": { "datetime": "2020-01-01 00:00:00", "timezone": "Asia/Kolkata" },
+        "end": { "datetime": "2021-01-01 00:00:00", "timezone": "Asia/Kolkata" }
+      }
+    },
+    {
+      "id": "timezone-iana-australia-lord-howe-2020",
+      "fn": "render_timezone",
+      "timezone": {
+        "mode": "iana",
+        "tzid": "Australia/Lord_Howe",
+        "begin": { "datetime": "2020-01-01 00:00:00", "timezone": "Australia/Lord_Howe" },
+        "end": { "datetime": "2021-01-01 00:00:00", "timezone": "Australia/Lord_Howe" }
+      }
+    }
+  ]
+}
