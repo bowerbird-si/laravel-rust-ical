@@ -1,0 +1,20 @@
+[package]
+name = "laravel-rust-ical"
+description = "Rust port of eluceo/ical: fluent RFC 5545 iCalendar generation for Laravel for Rust. Community package, not affiliated with Laravel."
+documentation = "https://docs.rs/laravel-rust-ical"
+readme = "README.md"
+keywords = ["laravel", "ical", "icalendar", "rfc5545", "eluceo"]
+categories = ["web-programming"]
+include = ["src/**", "examples/**", "README.md", "LICENSE", "NOTICE", "Cargo.toml"]
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true
