@@ -88,7 +88,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-ical/blob/main/docs
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-42 tests · 110 PHP fixtures (counted by `kit readme`)
+43 tests · 110 PHP fixtures (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

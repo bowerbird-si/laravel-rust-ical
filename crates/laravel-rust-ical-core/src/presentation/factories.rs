@@ -175,9 +175,10 @@ impl EventFactory {
             ));
         }
         if let Some(rule) = &event.recurrence {
-            if let Some(occurrence) = &event.occurrence {
-                rule.validate_occurrence(occurrence)?;
-            }
+            let Some(occurrence) = &event.occurrence else {
+                return Err(IcalError::InvalidRecurrenceRule);
+            };
+            rule.validate_occurrence(occurrence)?;
             properties.push(property("RRULE", Value::Raw(rule.render()?)));
         }
         properties.extend_from_slice(&event.custom);
@@ -344,7 +345,14 @@ impl AlarmFactory {
             properties.push(property("REPEAT", Value::Integer(i64::from(count))));
             properties.push(property("DURATION", Value::Duration(duration)));
         }
-        properties.extend(alarm.attendees.iter().map(AttendeeFactory::create_property));
+        if matches!(alarm.action, AlarmAction::Email { .. }) {
+            properties.extend(
+                alarm
+                    .attendees
+                    .iter()
+                    .map(|attendee| property("ATTENDEE", Value::Uri(attendee.email_address().to_uri()))),
+            );
+        }
         Component::known("VALARM", properties, Vec::new())
     }
 }

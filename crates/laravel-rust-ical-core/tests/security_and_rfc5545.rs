@@ -588,3 +588,50 @@ fn date_month_and_year_arithmetic_matches_php_rollover() -> TestResult {
     );
     Ok(())
 }
+
+#[test]
+fn recurrence_requires_dtstart_and_alarm_attendees_are_email_only_bare_addresses() -> TestResult {
+    let without_start = Event::with_identity(
+        UniqueIdentifier::new("no-start"),
+        Timestamp::from_utc(2026, 12, 15, 0, 0, 0)?,
+    )
+    .with_recurrence_rule(RecurrenceRule::new(RecurrenceFrequency::Daily).with_count(2));
+    assert_eq!(
+        Calendar::with_events([without_start]).render(),
+        Err(IcalError::InvalidRecurrenceRule)
+    );
+
+    let attendee =
+        Attendee::new(EmailAddress::new("alert@example.test")?).with_display_name("Alert Recipient");
+    let display_alarm = Alarm::new(
+        AlarmAction::Display {
+            description: "Heads up".into(),
+        },
+        AlarmTrigger::Relative {
+            duration: Duration::from_minutes(-10),
+            related_to_end: false,
+        },
+    )
+    .add_attendee(attendee.clone());
+    let email_alarm = Alarm::new(
+        AlarmAction::Email {
+            summary: "Heads up".into(),
+            description: "Starts soon".into(),
+        },
+        AlarmTrigger::Absolute(Timestamp::from_utc(2026, 12, 15, 8, 50, 0)?),
+    )
+    .add_attendee(attendee);
+
+    let event = Event::with_identity(
+        UniqueIdentifier::new("alarm-rules"),
+        Timestamp::from_utc(2026, 12, 15, 0, 0, 0)?,
+    )
+    .with_occurrence(SingleDay::new(Date::new(2026, 12, 15)?))
+    .add_alarm(display_alarm)
+    .add_alarm(email_alarm);
+    let ics = Calendar::with_events([event]).render()?;
+    common::validate(ics.as_bytes()).map_err(|err| format!("{err}\n{ics}"))?;
+    assert_eq!(ics.matches("ATTENDEE:mailto:alert@example.test\r\n").count(), 1);
+    assert!(!ics.contains("CN=Alert Recipient"));
+    Ok(())
+}

@@ -195,6 +195,9 @@ impl<'a> Component<'a> {
             "VEVENT" => {
                 self.require("UID")?;
                 self.require("DTSTAMP")?;
+                if self.lookup("RRULE").is_some() && self.lookup("DTSTART").is_none() {
+                    return Err("VEVENT with RRULE requires DTSTART".into());
+                }
             }
             "VTIMEZONE" => {
                 self.require("TZID")?;
@@ -215,14 +218,30 @@ impl<'a> Component<'a> {
             "VALARM" => {
                 self.require("TRIGGER")?;
                 match self.require("ACTION")?.to_ascii_uppercase().as_str() {
+                    "AUDIO" => {
+                        if self.lookup("ATTENDEE").is_some() {
+                            return Err("AUDIO VALARM forbids ATTENDEE".into());
+                        }
+                    }
                     "DISPLAY" => {
                         self.require("DESCRIPTION")?;
+                        if self.lookup("ATTENDEE").is_some() {
+                            return Err("DISPLAY VALARM forbids ATTENDEE".into());
+                        }
                     }
                     "EMAIL" => {
                         self.require("DESCRIPTION")?;
                         self.require("SUMMARY")?;
-                        if self.lookup("ATTENDEE").is_none() {
+                        let attendees: Vec<_> = self
+                            .properties
+                            .iter()
+                            .filter(|line| line.name.eq_ignore_ascii_case("ATTENDEE"))
+                            .collect();
+                        if attendees.is_empty() {
                             return Err("EMAIL VALARM requires ATTENDEE".into());
+                        }
+                        if attendees.iter().any(|line| !line.parameters.is_empty()) {
+                            return Err("EMAIL VALARM ATTENDEE must be a bare calendar address".into());
                         }
                     }
                     _ => {}

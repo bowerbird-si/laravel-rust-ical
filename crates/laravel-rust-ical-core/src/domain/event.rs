@@ -523,6 +523,7 @@ impl Alarm {
     }
 
     /// Appends a recipient to an email alarm (RFC 5545 section 3.6.6).
+    /// Only `AlarmAction::Email` emits recipients, serialized as bare `ATTENDEE:mailto:...` properties.
     /// PHP `EmailAction` has no recipient builder.
     ///
     /// ```
@@ -540,6 +541,7 @@ impl Alarm {
     }
 
     /// Replaces the recipients of an email alarm, for example `alarm.with_attendees([recipient])`.
+    /// Only `AlarmAction::Email` emits recipients, serialized as bare `ATTENDEE:mailto:...` properties.
     /// PHP `EmailAction` has no recipient builder.
     pub fn with_attendees(mut self, attendees: impl IntoIterator<Item = Attendee>) -> Self {
         self.attendees = attendees.into_iter().collect();

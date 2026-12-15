@@ -75,6 +75,13 @@ fn rejects_missing_required_properties_and_unbalanced_components() {
     ] {
         assert!(common::validate(input.as_bytes()).is_err(), "{input:?}");
     }
+    for input in [
+        "BEGIN:VCALENDAR\r\nPRODID:-//example//EN\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:1\r\nDTSTAMP:20260101T000000Z\r\nRRULE:FREQ=DAILY;COUNT=2\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+        "BEGIN:VCALENDAR\r\nPRODID:-//example//EN\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:1\r\nDTSTAMP:20260101T000000Z\r\nBEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:Ping\r\nTRIGGER:-PT5M\r\nATTENDEE:mailto:a@example.test\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+        "BEGIN:VCALENDAR\r\nPRODID:-//example//EN\r\nVERSION:2.0\r\nBEGIN:VEVENT\r\nUID:1\r\nDTSTAMP:20260101T000000Z\r\nBEGIN:VALARM\r\nACTION:EMAIL\r\nSUMMARY:Ping\r\nDESCRIPTION:Ping\r\nTRIGGER:-PT5M\r\nATTENDEE;CN=Alice:mailto:a@example.test\r\nEND:VALARM\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n",
+    ] {
+        assert!(common::validate(input.as_bytes()).is_err(), "{input:?}");
+    }
 }
 
 #[test]
