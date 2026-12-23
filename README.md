@@ -1,7 +1,7 @@
 # laravel-rust-ical
 
 <!-- kit:badges -->
-[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-ical/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-ical/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-ical?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-ical) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-ical?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-ical) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20110%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-ical/blob/main/crates/laravel-rust-ical/src/lib.rs)
+[![CI](https://img.shields.io/github/actions/workflow/status/bowerbird-si/laravel-rust-ical/ci.yml?branch=main&style=flat&logo=githubactions&logoColor=white&label=CI)](https://github.com/bowerbird-si/laravel-rust-ical/actions/workflows/ci.yml) [![status: alpha](https://img.shields.io/badge/status-alpha-orange?style=flat)](#status-and-licence) [![crates.io](https://img.shields.io/crates/v/laravel-rust-ical?style=flat&logo=rust&label=crates.io)](https://crates.io/crates/laravel-rust-ical) [![docs.rs](https://img.shields.io/docsrs/laravel-rust-ical?style=flat&logo=docsdotrs&label=docs.rs)](https://docs.rs/laravel-rust-ical) [![PHP parity: full](https://img.shields.io/badge/parity-full%20%C2%B7%20110%20fixtures-brightgreen?style=flat&logo=php)](#php-parity) [![MSRV 1.99](https://img.shields.io/badge/MSRV-1.99-blue?style=flat&logo=rust)](#compatibility) [![unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen?style=flat&logo=rust)](https://github.com/bowerbird-si/laravel-rust-ical/blob/main/crates/laravel-rust-ical/src/lib.rs) [![Discord](https://img.shields.io/badge/community-Discord-5865F2?style=flat&logo=discord)](https://bowerbird.si/community)
 <!-- /kit:badges -->
 
 Rust port of [`eluceo/ical`](https://github.com/markuspoerschke/iCal): fluent RFC 5545 iCalendar generation for Laravel for Rust.
@@ -13,7 +13,7 @@ that PHP itself generates.
 
 ```toml
 [dependencies]
-laravel-rust-ical = "0.2"
+laravel-rust-ical = "0.3"
 ```
 
 ```rust
@@ -81,7 +81,7 @@ See the [guide](https://github.com/bowerbird-si/laravel-rust-ical/blob/main/docs
 <!-- kit:compatibility -->
 | Crate | Framework | Lowest supported | Latest tested | MSRV |
 | --- | --- | --- | --- | --- |
-| `laravel-rust-ical` | `laravel-rust` 0.4 | 0.4.0 | 0.4.0 | 1.99 |
+| `laravel-rust-ical` | `laravel-rust` 0.5 | 0.5.0 | 0.5.0 | 1.99 |
 | `laravel-rust-ical-core` | none | — | — | 1.99 |
 <!-- /kit:compatibility -->
 

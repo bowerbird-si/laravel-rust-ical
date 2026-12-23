@@ -6,7 +6,7 @@ End-to-end recipes for serving calendar downloads, sending iTIP mail invites, ge
 
 **Goal:** Return an event as a browser download with `text/calendar; charset=utf-8` and a UTF-8-safe `Content-Disposition` header from a Laravel for Rust handler.
 
-**Setup:** Depends on `laravel-rust-ical` and `laravel-rust` `0.3`.
+**Setup:** Depends on `laravel-rust-ical` and `laravel-rust` `0.5`.
 
 ```rust
 use laravel::http::Response;
@@ -39,7 +39,7 @@ pub fn export_meeting_route(organizer_address: &str) -> Result<Response, Adapter
 
 **Goal:** Send an email with an `.ics` attachment that calendar clients recognize as an actionable invitation.
 
-**Setup:** Depends on `laravel-rust-ical` and `laravel-rust` `0.3`.
+**Setup:** Depends on `laravel-rust-ical` and `laravel-rust` `0.5`.
 
 ```rust
 use laravel::mail::Message;

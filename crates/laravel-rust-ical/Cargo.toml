@@ -16,7 +16,7 @@ authors.workspace = true
 
 [dependencies]
 laravel-rust.workspace = true
-laravel-rust-ical-core = { version = "0.2.0", path = "../laravel-rust-ical-core" }
+laravel-rust-ical-core = { version = "0.3.0", path = "../laravel-rust-ical-core" }
 thiserror.workspace = true
 
 [dev-dependencies]
